@@ -32,6 +32,8 @@
         "laravel/wayfinder": "^0.1.21"
     },
     "require-dev": {
+        "barryvdh/laravel-ide-helper": "^3.8",
+        "deptrac/deptrac": "^4.7",
         "fakerphp/faker": "^1.24",
         "johannesclimacus/laravel-tui": "@alpha",
         "larastan/larastan": "^3.9",
@@ -48,6 +50,7 @@
     "autoload": {
         "psr-4": {
             "App\\": "app/",
+            "OmniTools\\": "src/",
             "Database\\Factories\\": "database/factories/",
             "Database\\Seeders\\": "database/seeders/"
         }
@@ -81,10 +84,22 @@
             "npm run check",
             "npm run types:check",
             "npm run test",
+            "@architecture:check",
             "@test"
         ],
         "types:check": [
             "phpstan analyse"
+        ],
+        "architecture:check": [
+            "deptrac analyse"
+        ],
+        "ide:generate": [
+            "@php artisan ide-helper:generate",
+            "@php artisan ide-helper:models --nowrite",
+            "@php artisan ide-helper:meta"
+        ],
+        "architecture:check": [
+            "deptrac analyse --config-file=deptrac.php --report-uncovered"
         ],
         "test": [
             "@php artisan config:clear --ansi",

@@ -42,3 +42,11 @@ yarn-error.log
 /opencode.json
 /opencode.jsonc
 .vitest/
+
+/_ide_helper.php
+/_ide_helper_models.php
+/.phpstorm.meta.php
+
+/.deptrac.cache
+
+/build/architecture/
