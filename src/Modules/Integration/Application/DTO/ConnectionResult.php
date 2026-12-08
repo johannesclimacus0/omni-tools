@@ -9,5 +9,5 @@ final readonly class ConnectionResult
     public function __construct(
         public string $sessionId,
         public TeacherProfile $teacherProfile,
-    ){}
+    ) {}
 }

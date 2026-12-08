@@ -7,7 +7,6 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use OmniTools\Modules\Integration\Application\DTO\ConnectionResult;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;

@@ -21,12 +21,12 @@ final class OmniGatewayAdapter implements OmniGateway
 {
     public function connect(Credentials $credentials): ConnectionResult
     {
-        $cookies = new CookieJar();
+        $cookies = new CookieJar;
 
         $loginPage = $this->client($cookies)
             ->get('/login/index');
 
-        if (!$loginPage->successful()) {
+        if (! $loginPage->successful()) {
             throw new RuntimeException('Failed to load login page.');
         }
 
@@ -43,19 +43,19 @@ final class OmniGatewayAdapter implements OmniGateway
                 ],
             ]);
 
-        if (!$login->successful() || $login->json('success') !== true) {
+        if (! $login->successful() || $login->json('success') !== true) {
             throw new RuntimeException('Omni authentication failed.');
         }
 
         $idLocalHash = $login->json('IdLocalHash');
 
-        if (!is_string($idLocalHash) || $idLocalHash === '') {
+        if (! is_string($idLocalHash) || $idLocalHash === '') {
             throw new RuntimeException('IdLocalHash is missing.');
         }
 
         $dashboard = $this->client($cookies)->get('/');
 
-        if (!$dashboard->successful()) {
+        if (! $dashboard->successful()) {
             throw new RuntimeException('Failed to load dashboard.');
         }
 
@@ -69,13 +69,13 @@ final class OmniGatewayAdapter implements OmniGateway
             ])
             ->post('/profile/get-profile');
 
-        if (!$response->successful()) {
+        if (! $response->successful()) {
             throw new RuntimeException('Failed to retrieve profile.');
         }
 
         $data = $response->json('teach_info');
 
-        if (!is_array($data)) {
+        if (! is_array($data)) {
             throw new RuntimeException('Invalid teacher profile.');
         }
 
@@ -86,7 +86,7 @@ final class OmniGatewayAdapter implements OmniGateway
 
         $fullName = $data['fio_teach'] ?? null;
 
-        if ($externalId === false || !is_string($fullName)) {
+        if ($externalId === false || ! is_string($fullName)) {
             throw new RuntimeException('Invalid teacher profile.');
         }
 
@@ -110,7 +110,7 @@ final class OmniGatewayAdapter implements OmniGateway
             now()->addMinutes(30),
         );
 
-        if (!$stored) {
+        if (! $stored) {
             throw new RuntimeException('Failed to store Omni session.');
         }
 
@@ -131,12 +131,12 @@ final class OmniGatewayAdapter implements OmniGateway
 
     private function extractCsrf(string $html): string
     {
-        $document = new DOMDocument();
+        $document = new DOMDocument;
 
         $previous = libxml_use_internal_errors(true);
 
         try {
-            if ($html === '' || !$document->loadHTML($html, LIBXML_NONET)) {
+            if ($html === '' || ! $document->loadHTML($html, LIBXML_NONET)) {
                 throw new RuntimeException('Invalid HTML.');
             }
 
@@ -146,7 +146,7 @@ final class OmniGatewayAdapter implements OmniGateway
                 'string(//meta[@name="csrf-token"]/@content)',
             );
 
-            if (!is_string($token) || $token === '') {
+            if (! is_string($token) || $token === '') {
                 throw new RuntimeException('CSRF token not found.');
             }
 
