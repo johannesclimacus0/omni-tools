@@ -24,3 +24,7 @@ Route::middleware('auth:sanctum')->group(function (): void {
 
 Route::post('/omni/connect', ConnectOmniController::class)
     ->middleware('throttle:10,1');
+
+if (app()->isLocal()) {
+    require __DIR__.'/debug.php';
+}
