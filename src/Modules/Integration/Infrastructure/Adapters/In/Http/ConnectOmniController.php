@@ -31,7 +31,7 @@ class ConnectOmniController
                     password: $request->string('password')->toString()
                 )
             );
-        } catch (RuntimeException | ConnectionException) {
+        } catch (RuntimeException|ConnectionException) {
             return response()->json([
                 'message' => 'Unable to connect to Omni.',
             ], 502);
