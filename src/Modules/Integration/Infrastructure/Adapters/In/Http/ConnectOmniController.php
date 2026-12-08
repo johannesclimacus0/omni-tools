@@ -9,7 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Integration\Application\DTO\Credentials;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
-use pq\Exception\RuntimeException;
+use RuntimeException;
 
 class ConnectOmniController
 {
