@@ -24,7 +24,7 @@
         "vue-router": "^5.3.1"
     },
     "devDependencies": {
-        "@laravel/echo-vue": "^2.6.1",
+        "@laravel/echo-vue": "^2.6.3",
         "@laravel/vite-plugin-wayfinder": "^0.1.10",
         "@types/node": "^22.13.5",
         "@vue/test-utils": "^2.5.1",
