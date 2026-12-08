@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\CurrentUserController;
 use App\Http\Controllers\Api\Settings\PreferencesController;
 use App\Http\Controllers\Api\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
+use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\ConnectOmniController;
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/user', CurrentUserController::class)->name('api.v1.user');
@@ -20,3 +21,6 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->middleware('verified')
         ->name('api.v1.settings.preferences.update');
 });
+
+Route::post('/omni/connect', ConnectOmniController::class)
+    ->middleware('throttle:10,1');
