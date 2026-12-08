@@ -90,9 +90,6 @@
         "types:check": [
             "phpstan analyse"
         ],
-        "architecture:check": [
-            "deptrac analyse"
-        ],
         "ide:generate": [
             "@php artisan ide-helper:generate",
             "@php artisan ide-helper:models --nowrite",
