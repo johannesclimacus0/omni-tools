@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\ConnectOmniController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\DisconnectOmniController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\GetOmniProfileController;
+use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\ScheduleController;
 
 Route::middleware('auth:sanctum')->group(function (): void {
     Route::get('/user', CurrentUserController::class)->name('api.v1.user');
@@ -30,6 +31,8 @@ Route::post('/omni/connect', ConnectOmniController::class)
 Route::get('/omni/profile', GetOmniProfileController::class);
 
 Route::post('/omni/disconnect', DisconnectOmniController::class);
+
+Route::get('/schedule', ScheduleController::class);
 
 if (app()->isLocal()) {
     require __DIR__.'/debug.php';

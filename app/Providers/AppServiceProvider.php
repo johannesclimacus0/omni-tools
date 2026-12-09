@@ -15,6 +15,10 @@ use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
+use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
+use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
+use OmniTools\Modules\Schedule\Application\UseCases\GetScheduleHandler;
+use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\OmniScheduleGatewayAdapter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ConnectOmni::class, ConnectOmniHandler::class);
         $this->app->bind(GetOmniProfile::class, GetOmniProfileHandler::class);
         $this->app->bind(DisconnectOmni::class, DisconnectOmniHandler::class);
+
+        $this->app->bind(ScheduleGateway::class, OmniScheduleGatewayAdapter::class);
+        $this->app->bind(GetSchedule::class, GetScheduleHandler::class);
     }
 
     /**
