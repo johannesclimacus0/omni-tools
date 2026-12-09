@@ -1,0 +1,45 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use OmniTools\Modules\Integration\Application\DTO\Credentials;
+use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
+use RuntimeException;
+
+class ConnectOmniController
+{
+    public function __construct(
+        private ConnectOmni $connectOmni
+    ) {}
+
+    public function __invoke(Request $request): JsonResponse
+    {
+        $request->validate([
+            'username' => 'required|string',
+            'password' => 'required|string',
+        ]);
+
+        try {
+            $result = $this->connectOmni->execute(
+                new Credentials(
+                    username: $request->string('username')->toString(),
+                    password: $request->string('password')->toString()
+                )
+            );
+        } catch (RuntimeException|ConnectionException) {
+            return response()->json([
+                'message' => 'Unable to connect to Omni.',
+            ], 502);
+        }
+
+        $request->session()->regenerate(true);
+        $request->session()->put('omni.session_id', $result->sessionId);
+
+        return response()->json($result->teacherProfile);
+    }
+}
