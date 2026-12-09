@@ -9,10 +9,10 @@ use OmniTools\Modules\Integration\Application\DTO\Credentials;
 use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
-use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Http\OmniHttpClient;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
-use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Session\OmniSession;
-use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Session\RedisOmniSessionStore;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
+use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 use RuntimeException;
 
 final readonly class OmniGatewayAdapter implements OmniGateway

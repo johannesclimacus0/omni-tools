@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Session;
+namespace OmniTools\Shared\Infrastructure\Omni\Session;
 
 use GuzzleHttp\Cookie\CookieJar;
 use Illuminate\Support\Facades\Cache;

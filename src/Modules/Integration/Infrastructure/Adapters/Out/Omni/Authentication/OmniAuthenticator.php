@@ -6,8 +6,8 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authent
 
 use GuzzleHttp\Cookie\CookieJar;
 use OmniTools\Modules\Integration\Application\DTO\Credentials;
-use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Http\OmniHttpClient;
-use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Session\OmniSession;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use RuntimeException;
 
 final readonly class OmniAuthenticator

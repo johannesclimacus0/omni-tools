@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Http;
+namespace OmniTools\Shared\Infrastructure\Omni\Http;
 
 use GuzzleHttp\Cookie\CookieJar;
 use Illuminate\Http\Client\PendingRequest;
