@@ -64,4 +64,9 @@ final class RedisOmniSessionStore
             idLocalHash: $session['idLocalHash'],
         );
     }
+
+    public function delete(string $sessionId): void
+    {
+        Cache::store('redis')->forget('omni:session:'.$sessionId);
+    }
 }

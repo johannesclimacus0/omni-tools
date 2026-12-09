@@ -13,4 +13,6 @@ interface OmniGateway
     public function connect(Credentials $credentials): ConnectionResult;
 
     public function getProfile(string $sessionId): TeacherProfile;
+
+    public function disconnect(string $sessionId): void;
 }

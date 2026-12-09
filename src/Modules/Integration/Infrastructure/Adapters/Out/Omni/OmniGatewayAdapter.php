@@ -42,6 +42,11 @@ final readonly class OmniGatewayAdapter implements OmniGateway
         return $this->fetchProfile($session);
     }
 
+    public function disconnect(string $sessionId): void
+    {
+        $this->sessionStore->delete($sessionId);
+    }
+
     private function fetchProfile(OmniSession $session): TeacherProfile
     {
         $response = $this->httpClient->create($session->cookies)
