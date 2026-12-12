@@ -44,13 +44,16 @@ class HomeworkMapper
         return $tasks;
     }
 
-    /** @param array<array-key, mixed> $submission */
+    /**
+     * @param  array<array-key, mixed>  $submission
+     */
     private function mapSubmission(array $submission): HomeworkSubmission
     {
         return new HomeworkSubmission(
             id: $this->nullableInteger($submission['id_domzadstud'] ?? null),
             studentId: $this->integer($submission['stud_stud'] ?? null),
             studentName: $this->string($submission['fio_stud'] ?? null),
+            groupName: $this->string($submission['group'] ?? null),
             mark: $this->nullableInteger($submission['mark'] ?? null),
             answerText: $this->nullableString($submission['answer_text'] ?? null),
             comment: $this->nullableString($submission['coment'] ?? null),

@@ -1,0 +1,14 @@
+{
+    "name": "vendor_name/UseCases",
+    "description": "description",
+    "minimum-stability": "stable",
+    "license": "proprietary",
+    "authors": [
+        {
+            "name": "kisa",
+            "email": "email@example.com"
+        }
+    ],
+    "require": {
+    }
+}

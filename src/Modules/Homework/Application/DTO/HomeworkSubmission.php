@@ -10,6 +10,7 @@ final readonly class HomeworkSubmission
         public ?int $id,
         public int $studentId,
         public string $studentName,
+        public string $groupName,
         public ?int $mark,
         public ?string $answerText,
         public ?string $comment,
