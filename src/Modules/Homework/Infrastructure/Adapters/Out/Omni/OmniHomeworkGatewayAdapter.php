@@ -10,6 +10,7 @@ use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
+use RuntimeException;
 
 final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
 {

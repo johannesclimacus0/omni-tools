@@ -27,7 +27,7 @@ class HomeworkQueryValidator
             throw new InvalidArgumentException('Offset cannot be negative');
         }
 
-        if (! is_string($query->sessionId) || $query->sessionId === '') {
+        if ($query->sessionId === '') {
             throw new InvalidArgumentException('SessionId must not be empty');
         }
     }
