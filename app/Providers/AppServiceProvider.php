@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
+use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
+use OmniTools\Modules\Homework\Application\UseCases\GetHomeworkHandler;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\OmniHomeworkGatewayAdapter;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
@@ -34,6 +38,9 @@ class AppServiceProvider extends ServiceProvider
 
         $this->app->bind(ScheduleGateway::class, OmniScheduleGatewayAdapter::class);
         $this->app->bind(GetSchedule::class, GetScheduleHandler::class);
+
+        $this->app->bind(GetHomework::class, GetHomeworkHandler::class);
+        $this->app->bind(HomeworkGateway::class, OmniHomeworkGatewayAdapter::class);
     }
 
     /**

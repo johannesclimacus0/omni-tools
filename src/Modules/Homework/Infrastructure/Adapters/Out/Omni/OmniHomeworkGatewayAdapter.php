@@ -1,0 +1,53 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni;
+
+use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
+use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
+
+final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
+{
+    public function __construct(
+        private OmniHttpClient $httpClient,
+        private RedisOmniSessionStore $sessionStore,
+        private HomeworkMapper $mapper,
+    ) {}
+
+    /** @return list<HomeworkTask> */
+    public function getHomework(HomeworkQuery $query): array
+    {
+        $session = $this->sessionStore->get($query->sessionId);
+
+        $response = $this->httpClient
+            ->create($session->cookies)
+            ->acceptJson()
+            ->withHeaders([
+                'Id-Local-Hash' => $session->idLocalHash,
+                'X-CSRF-Token' => $session->csrf,
+            ])
+            ->post('/homework/get-homeworks', [
+                'id_tgroups' => (string) $query->groupId,
+                'id_spec' => (string) $query->subjectId,
+                'source' => '1',
+                'id_base_spec' => null,
+                'limit' => $query->limit,
+                'offset' => $query->offset,
+                'type' => 0,
+                'month' => '',
+                'year' => '',
+                'transferred' => false,
+            ]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException('Failed to retrieve Omni homeworks.');
+        }
+
+        return $this->mapper->map($response->json());
+    }
+}
