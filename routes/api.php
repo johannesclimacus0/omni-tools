@@ -4,6 +4,8 @@ use App\Http\Controllers\Api\CurrentUserController;
 use App\Http\Controllers\Api\Settings\PreferencesController;
 use App\Http\Controllers\Api\Settings\SecurityController;
 use Illuminate\Support\Facades\Route;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\ExportHomeworkController;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\HomeworkController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\ConnectOmniController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\DisconnectOmniController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\GetOmniProfileController;
@@ -32,7 +34,11 @@ Route::get('/omni/profile', GetOmniProfileController::class);
 
 Route::post('/omni/disconnect', DisconnectOmniController::class);
 
-Route::get('/schedule', ScheduleController::class);
+Route::get('/omni/schedule', ScheduleController::class);
+
+Route::get('/omni/homeworks', HomeworkController::class);
+
+Route::post('omni/homeworks/export', ExportHomeworkController::class);
 
 if (app()->isLocal()) {
     require __DIR__.'/debug.php';
