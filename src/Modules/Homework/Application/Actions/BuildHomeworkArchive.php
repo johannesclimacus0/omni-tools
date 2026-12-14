@@ -11,16 +11,22 @@ use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
+use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileWriter;
 
 final readonly class BuildHomeworkArchive
 {
-    private const int MAX_FILES = 100;
+    private const int MAX_SUBMISSIONS = 100;
+
+    private const int MAX_ARCHIVE_ENTRIES = 200;
 
     private const int MAX_TOTAL_SIZE = 250 * 1024 * 1024;
 
     public function __construct(
         private FileDownloader $fileDownloader,
-        private GenerateHomeworkFilename $generateHomeworkFilename,
+        private GenerateHomeworkPath $generateHomeworkPath,
+        private GenerateHomeworkAnswer $generateHomeworkAnswer,
+        private ResolveHomeworkArchivePaths $resolveHomeworkArchivePaths,
+        private TemporaryFileWriter $temporaryFileWriter,
         private ArchiveBuilder $archiveBuilder,
         private TemporaryFileCleaner $temporaryFileCleaner,
     ) {}
@@ -32,25 +38,51 @@ final readonly class BuildHomeworkArchive
     {
         $items = array_values(array_filter(
             $items,
-            static fn (HomeworkExportItem $item): bool => $item->submission->hasFile(),
+            static fn (HomeworkExportItem $item): bool => $item->submission->isSubmitted(),
         ));
 
-        if ($items === []) {
-            throw new HomeworkExportException('Selected homeworks contain no files.');
-        }
+        $this->validateItems($items);
 
-        if (count($items) > self::MAX_FILES) {
-            throw new HomeworkExportException('Too many files selected for export.');
-        }
+        $resolved = $this->resolveHomeworkArchivePaths->execute($items);
 
         $entries = [];
         $temporaryPaths = [];
-        $usedFilenames = [];
+        $usedPaths = [];
         $totalSize = 0;
+        $planned = [];
+
+        foreach ($resolved as $entry) {
+            $planned[] = [
+                'item' => $entry['item'],
+                'directory' => $entry['directory'],
+                'answerPath' => $this->reserveArchivePath(
+                    $entry['directory'].'/answer.txt',
+                    $usedPaths,
+                ),
+            ];
+        }
 
         try {
-            foreach ($items as $item) {
-                $url = $item->submission->fileUrl;
+            foreach ($planned as $entry) {
+                $item = $entry['item'];
+                $submission = $item->submission;
+
+                $answer = $this->temporaryFileWriter->write(
+                    $this->generateHomeworkAnswer->execute($item),
+                );
+
+                $temporaryPaths[] = $answer->path;
+
+                $totalSize = $this->validateTotalSize(
+                    $totalSize + $answer->size,
+                );
+
+                $entries[] = new ArchiveEntry(
+                    path: $answer->path,
+                    archivePath: $entry['answerPath'],
+                );
+
+                $url = $submission->fileUrl;
 
                 if ($url === null || $url === '') {
                     continue;
@@ -60,28 +92,24 @@ final readonly class BuildHomeworkArchive
 
                 $temporaryPaths[] = $file->path;
 
-                $totalSize += $file->size;
-
-                if ($totalSize > self::MAX_TOTAL_SIZE) {
-                    throw new HomeworkExportException('Total export size limit exceeded.');
-                }
-
-                $filename = $this->generateHomeworkFilename->execute(
-                    $item->issuedAt,
-                    $item->submission,
-                    $file,
+                $totalSize = $this->validateTotalSize(
+                    $totalSize + $file->size,
                 );
 
-                $filename = $this->uniqueFilename($filename, $usedFilenames);
+                $archivePath = $this->reserveArchivePath(
+                    $entry['directory'].'/'.$this->generateHomeworkPath->filename($file->filename),
+                    $usedPaths,
+                );
 
-                $usedFilenames[mb_strtolower($filename, 'UTF-8')] = true;
-
-                $entries[] = new ArchiveEntry(path: $file->path, filename: $filename);
+                $entries[] = new ArchiveEntry(
+                    path: $file->path,
+                    archivePath: $archivePath,
+                );
             }
 
             return $this->archiveBuilder->build(
                 entries: $entries,
-                filename: $archiveFilename
+                filename: $archiveFilename,
             );
         } finally {
             foreach ($temporaryPaths as $path) {
@@ -91,36 +119,69 @@ final readonly class BuildHomeworkArchive
     }
 
     /**
-     * @param  array<string, true>  $usedFilenames
+     * @param  list<HomeworkExportItem>  $items
      */
-    private function uniqueFilename(string $filename, array $usedFilenames): string
+    private function validateItems(array $items): void
     {
-        if (! isset($usedFilenames[mb_strtolower($filename, 'UTF-8')])) {
-            return $filename;
+        if ($items === []) {
+            throw new HomeworkExportException('No submitted homeworks selected.');
         }
+
+        if (count($items) > self::MAX_SUBMISSIONS) {
+            throw new HomeworkExportException('Too many homework submissions selected.');
+        }
+
+        $entryCount = count($items);
+
+        foreach ($items as $item) {
+            if ($item->submission->hasFile()) {
+                $entryCount++;
+            }
+        }
+
+        if ($entryCount > self::MAX_ARCHIVE_ENTRIES) {
+            throw new HomeworkExportException('Too many archive entries.');
+        }
+    }
+
+    private function validateTotalSize(int $size): int
+    {
+        if ($size > self::MAX_TOTAL_SIZE) {
+            throw new HomeworkExportException('Total export size limit exceeded.');
+        }
+
+        return $size;
+    }
+
+    /**
+     * @param  array<string, true>  $usedPaths
+     */
+    private function reserveArchivePath(string $path, array &$usedPaths): string
+    {
+        $candidate = $path;
 
         $extension = '';
 
-        if (preg_match('/\.[A-Za-z0-9]{1,12}\z/', $filename, $matches) === 1) {
+        if (preg_match('/\.[A-Za-z0-9]{1,12}\z/', $path, $matches) === 1) {
             $extension = $matches[0];
         }
 
         $basename = $extension === ''
-            ? $filename
-            : substr($filename, 0, -strlen($extension));
+            ? $path
+            : substr($path, 0, -strlen($extension));
 
         $index = 2;
 
-        do {
+        while (isset($usedPaths[mb_strtolower($candidate, 'UTF-8')])) {
             $candidate = sprintf(
                 '%s_%d%s',
                 $basename,
                 $index++,
                 $extension,
             );
-        } while (isset(
-            $usedFilenames[mb_strtolower($candidate, 'UTF-8')]
-        ));
+        }
+
+        $usedPaths[mb_strtolower($candidate, 'UTF-8')] = true;
 
         return $candidate;
     }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out;
 
 use finfo;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use OmniTools\Modules\Homework\Application\DTO\DownloadedFile;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
@@ -41,16 +42,22 @@ final class OmniFileDownloader implements FileDownloader
 
         try {
             $response = Http::withoutRedirecting()
-                ->connectTimeout(10)
+                ->connectTimeout(20)
                 ->timeout(self::DOWNLOAD_TIMEOUT)
                 ->withHeaders([
                     'Accept-Encoding' => 'identity',
                 ])
                 ->withOptions([
                     'stream' => true,
-                    'read_timeout' => 10,
+                    'read_timeout' => 30,
                     'decode_content' => false,
                 ])
+                ->retry(
+                    times: 3,
+                    sleepMilliseconds: 1000,
+                    when: static fn (Throwable $exception): bool => $exception instanceof ConnectionException,
+                    throw: false,
+                )
                 ->get($redirectUrl);
 
             $stream = $response->toPsrResponse()->getBody();

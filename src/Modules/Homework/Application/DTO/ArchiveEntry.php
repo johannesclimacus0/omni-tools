@@ -8,6 +8,6 @@ final readonly class ArchiveEntry
 {
     public function __construct(
         public string $path,
-        public string $filename,
+        public string $archivePath,
     ) {}
 }

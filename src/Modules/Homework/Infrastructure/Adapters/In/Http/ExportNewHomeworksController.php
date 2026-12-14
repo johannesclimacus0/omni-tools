@@ -44,7 +44,9 @@ final readonly class ExportNewHomeworksController
             return response()->json([
                 'message' => $exception->getMessage(),
             ], 422);
-        } catch (ConnectionException|RuntimeException) {
+        } catch (ConnectionException|RuntimeException $exception) {
+            report($exception);
+
             return response()->json([
                 'message' => 'Failed to export new homeworks.',
             ], 502);

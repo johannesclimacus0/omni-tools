@@ -51,6 +51,10 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
             }
 
             $items[] = new HomeworkExportItem(
+                taskId: $homework->taskId,
+                subjectId: $homework->subjectId,
+                subjectName: $homework->subjectName,
+                title: $homework->title,
                 issuedAt: $homework->issuedAt,
                 submission: $homework->submission,
             );
