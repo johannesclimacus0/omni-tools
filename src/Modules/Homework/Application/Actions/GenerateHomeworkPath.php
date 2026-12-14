@@ -16,11 +16,12 @@ final class GenerateHomeworkPath
         ]);
     }
 
-    /** @return array{group: string, task: string, student: string} */
+    /** @return array{group: string, subject: string, task: string, student: string} */
     public function directorySegments(HomeworkExportItem $item): array
     {
         return [
             'group' => $this->sanitizeSegment($item->submission->groupName),
+            'subject' => $this->sanitizeSegment($item->subjectName),
             'task' => $this->sanitizeSegment($item->title),
             'student' => $this->sanitizeSegment($item->submission->studentName),
         ];

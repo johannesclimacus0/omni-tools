@@ -31,10 +31,12 @@ final readonly class ExportHomeworkHandler implements ExportHomework
         foreach ($tasks as $task) {
             foreach ($task->submissions as $submission) {
                 $items[] = new HomeworkExportItem(
+                    taskId: $task->id,
+                    subjectId: $command->query->subjectId,
+                    subjectName: sprintf('Предмет %d', $command->query->subjectId),
+                    title: $task->title,
                     issuedAt: $task->date,
                     submission: $submission,
-                    taskId: $task->id,
-                    title: $task->title,
                 );
             }
         }

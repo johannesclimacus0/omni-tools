@@ -38,8 +38,17 @@ final readonly class ResolveHomeworkArchivePaths
                 used: $used,
             );
 
-            $task = $this->allocateDirectory(
+            $subject = $this->allocateDirectory(
                 parent: $group,
+                identity: 'subject:'.$item->subjectId,
+                name: $segments['subject'],
+                suffix: (string) $item->subjectId,
+                assigned: $assigned,
+                used: $used,
+            );
+
+            $task = $this->allocateDirectory(
+                parent: $group.'/'.$subject,
                 identity: 'task:'.$item->taskId,
                 name: $segments['task'],
                 suffix: (string) $item->taskId,
@@ -48,7 +57,7 @@ final readonly class ResolveHomeworkArchivePaths
             );
 
             $student = $this->allocateDirectory(
-                parent: $group.'/'.$task,
+                parent: $group.'/'.$subject.'/'.$task,
                 identity: 'student:'.$submission->studentId,
                 name: $segments['student'],
                 suffix: (string) $submission->studentId,
@@ -58,7 +67,12 @@ final readonly class ResolveHomeworkArchivePaths
 
             $resolved[] = [
                 'item' => $item,
-                'directory' => implode('/', [$group, $task, $student]),
+                'directory' => implode('/', [
+                    $group,
+                    $subject,
+                    $task,
+                    $student,
+                ]),
             ];
         }
 
