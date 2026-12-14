@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
+use InvalidArgumentException;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 
