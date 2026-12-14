@@ -8,13 +8,17 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportHomework;
+use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
+use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Application\UseCases\ExportHomeworkHandler;
+use OmniTools\Modules\Homework\Application\UseCases\ExportNewHomeworksHandler;
 use OmniTools\Modules\Homework\Application\UseCases\GetHomeworkHandler;
+use OmniTools\Modules\Homework\Application\UseCases\GetNewHomeworksHandler;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Archive\ZipArchiveBuilder;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTemporaryFileCleaner;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\OmniHomeworkGatewayAdapter;
@@ -53,6 +57,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(ExportHomework::class, ExportHomeworkHandler::class);
         $this->app->bind(ArchiveBuilder::class, ZipArchiveBuilder::class);
         $this->app->bind(TemporaryFileCleaner::class, LocalTemporaryFileCleaner::class);
+        $this->app->bind(GetNewHomeworks::class, GetNewHomeworksHandler::class);
+        $this->app->bind(ExportNewHomeworks::class, ExportNewHomeworksHandler::class);
     }
 
     /**

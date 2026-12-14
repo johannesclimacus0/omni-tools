@@ -6,12 +6,13 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmission;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
+use OmniTools\Modules\Homework\Application\DTO\NewHomework;
 use RuntimeException;
 
 class HomeworkMapper
 {
     /** @return list<HomeworkTask> */
-    public function map(mixed $data): array
+    public function mapHomeworks(mixed $data): array
     {
         if (
             ! is_array($data)
@@ -42,6 +43,26 @@ class HomeworkMapper
         }
 
         return $tasks;
+    }
+
+    /** @return list<NewHomework> */
+    public function mapNewHomeworks(mixed $data): array
+    {
+        if(!is_array($data) || !is_array($data['homework'] ?? null)){
+            throw new RuntimeException('Invalid new homework response.');
+        }
+
+        $homeworks = [];
+
+        foreach ($data['homework'] as $homework) {
+            if (! is_array($homework)) {
+                throw new RuntimeException('Invalid new homework item.',);
+            }
+
+            $homeworks[] = $this->mapNewHomework($homework);
+        }
+
+        return $homeworks;
     }
 
     /**
@@ -77,6 +98,29 @@ class HomeworkMapper
             fileUrl: $this->nullableString($task['download_url'] ?? null),
             overdue: $this->boolean($task['overdue'] ?? null),
             submissions: $submissions,
+        );
+    }
+
+    /** @param array<array-key, mixed> $homework */
+    private function mapNewHomework(array $homework): NewHomework
+    {
+        return new NewHomework(
+            taskId: $this->integer($homework['id_domzad'] ?? null),
+            subjectId: $this->integer($homework['id_spec'] ?? null),
+            subjectName: $this->string($homework['name_spec'] ?? null),
+            title: $this->string($homework['theme'] ?? null),
+            issuedAt: $this->string($homework['teach_date'] ?? null),
+            submission: new HomeworkSubmission(
+                id: $this->integer($homework['id'] ?? null),
+                studentId: $this->integer($homework['id_stud'] ?? null),
+                studentName: $this->string($homework['fio_stud'] ?? null),
+                groupName: $this->string($homework['group'] ?? null),
+                mark: $this->nullableInteger($homework['mark'] ?? null),
+                answerText: $this->nullableString($homework['answer_text'] ?? null),
+                comment: $this->nullableString($homework['coment'] ?? null),
+                fileUrl: $this->nullableString($homework['download_url_stud'] ?? null),
+                submittedAt: $this->nullableString($homework['stud_date'] ?? null),
+            ),
         );
     }
 

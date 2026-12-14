@@ -49,6 +49,29 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
             throw new RuntimeException('Failed to retrieve Omni homeworks.');
         }
 
-        return $this->mapper->map($response->json());
+        return $this->mapper->mapHomeworks($response->json());
+    }
+
+    public function getNewHomeworks(string $sessionId): array
+    {
+        $session = $this->sessionStore->get($sessionId);
+
+        $response = $this->httpClient
+            ->create($session->cookies)
+            ->acceptJson()
+            ->withHeaders([
+                'Id-Local-Hash' => $session->idLocalHash,
+            ])
+            ->send('POST', '/homework/get-new-homeworks', [
+                'body' => '',
+            ]);
+
+        if (! $response->successful()) {
+            throw new RuntimeException(
+                'Failed to retrieve new Omni homeworks.',
+            );
+        }
+
+        return $this->mapper->mapNewHomeworks($response->json());
     }
 }

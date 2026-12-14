@@ -6,12 +6,11 @@ namespace OmniTools\Modules\Homework\Application\Actions;
 
 use OmniTools\Modules\Homework\Application\DTO\DownloadedFile;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmission;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
 
 final class GenerateHomeworkFilename
 {
     public function execute(
-        HomeworkTask $task,
+        string $issuedAt,
         HomeworkSubmission $submission,
         DownloadedFile $file,
     ): string {
@@ -19,7 +18,7 @@ final class GenerateHomeworkFilename
             '%s_%s_%s',
             $this->formatStudentName($submission->studentName),
             $submission->groupName,
-            $task->date,
+            $issuedAt,
         );
 
         $filename = $this->sanitize($filename);
