@@ -48,7 +48,7 @@ class HomeworkMapper
     /** @return list<NewHomework> */
     public function mapNewHomeworks(mixed $data): array
     {
-        if(!is_array($data) || !is_array($data['homework'] ?? null)){
+        if (! is_array($data) || ! is_array($data['homework'] ?? null)) {
             throw new RuntimeException('Invalid new homework response.');
         }
 
@@ -56,7 +56,7 @@ class HomeworkMapper
 
         foreach ($data['homework'] as $homework) {
             if (! is_array($homework)) {
-                throw new RuntimeException('Invalid new homework item.',);
+                throw new RuntimeException('Invalid new homework item.');
             }
 
             $homeworks[] = $this->mapNewHomework($homework);

@@ -19,7 +19,8 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
         private BuildHomeworkArchive $buildHomeworkArchive,
     ) {}
 
-    public function execute(ExportNewHomeworksCommand $command): ArchiveResult {
+    public function execute(ExportNewHomeworksCommand $command): ArchiveResult
+    {
         $homeworks = $this->getNewHomeworks->execute($command->sessionId);
 
         $homeworksById = [];

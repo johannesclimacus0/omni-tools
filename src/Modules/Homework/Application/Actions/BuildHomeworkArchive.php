@@ -26,7 +26,7 @@ final readonly class BuildHomeworkArchive
     ) {}
 
     /**
-     * @param list<HomeworkExportItem> $items
+     * @param  list<HomeworkExportItem>  $items
      */
     public function execute(array $items, string $archiveFilename): ArchiveResult
     {
@@ -91,7 +91,7 @@ final readonly class BuildHomeworkArchive
     }
 
     /**
-     * @param array<string, true> $usedFilenames
+     * @param  array<string, true>  $usedFilenames
      */
     private function uniqueFilename(string $filename, array $usedFilenames): string
     {

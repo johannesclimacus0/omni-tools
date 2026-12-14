@@ -22,7 +22,8 @@ final readonly class ExportHomeworkHandler implements ExportHomework
         private BuildHomeworkArchive $buildHomeworkArchive,
     ) {}
 
-    public function execute(ExportHomeworkCommand $command): ArchiveResult {
+    public function execute(ExportHomeworkCommand $command): ArchiveResult
+    {
         $tasks = $this->selectTasks($command);
 
         $items = [];
