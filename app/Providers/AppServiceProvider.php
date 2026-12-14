@@ -37,6 +37,10 @@ use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Application\UseCases\GetScheduleHandler;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\OmniScheduleGatewayAdapter;
+use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
+use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\UseCases\GetReportHandler;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -62,6 +66,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(GetNewHomeworks::class, GetNewHomeworksHandler::class);
         $this->app->bind(ExportNewHomeworks::class, ExportNewHomeworksHandler::class);
         $this->app->bind(TemporaryFileWriter::class, LocalTemporaryFileWriter::class);
+
+        $this->app->bind(ReportGateway::class, OmniReportGatewayAdapter::class);
+        $this->app->bind(GetReport::class, GetReportHandler::class);
+
     }
 
     /**
