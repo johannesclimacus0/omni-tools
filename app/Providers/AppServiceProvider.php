@@ -15,12 +15,14 @@ use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
+use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileWriter;
 use OmniTools\Modules\Homework\Application\UseCases\ExportHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\ExportNewHomeworksHandler;
 use OmniTools\Modules\Homework\Application\UseCases\GetHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\GetNewHomeworksHandler;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Archive\ZipArchiveBuilder;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTemporaryFileCleaner;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTemporaryFileWriter;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\OmniHomeworkGatewayAdapter;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\OmniFileDownloader;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
@@ -59,6 +61,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(TemporaryFileCleaner::class, LocalTemporaryFileCleaner::class);
         $this->app->bind(GetNewHomeworks::class, GetNewHomeworksHandler::class);
         $this->app->bind(ExportNewHomeworks::class, ExportNewHomeworksHandler::class);
+        $this->app->bind(TemporaryFileWriter::class, LocalTemporaryFileWriter::class);
     }
 
     /**

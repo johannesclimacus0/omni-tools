@@ -1,0 +1,41 @@
+<?php
+
+declare(strict_types=1);
+
+namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem;
+
+use OmniTools\Modules\Homework\Application\DTO\TemporaryFile;
+use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
+use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileWriter;
+use RuntimeException;
+use Throwable;
+
+final readonly class LocalTemporaryFileWriter implements TemporaryFileWriter
+{
+    public function __construct(
+        private TemporaryFileCleaner $temporaryFileCleaner,
+    ) {}
+
+    public function write(string $content): TemporaryFile
+    {
+        $path = tempnam(sys_get_temp_dir(), 'omni-answer-');
+
+        if ($path === false) {
+            throw new RuntimeException('Failed to create temporary file.');
+        }
+
+        try {
+            $size = file_put_contents($path, $content);
+
+            if ($size === false || $size !== strlen($content)) {
+                throw new RuntimeException('Failed to write temporary file.');
+            }
+
+            return new TemporaryFile(path: $path, size: $size);
+        } catch (Throwable $exception) {
+            $this->temporaryFileCleaner->delete($path);
+
+            throw $exception;
+        }
+    }
+}

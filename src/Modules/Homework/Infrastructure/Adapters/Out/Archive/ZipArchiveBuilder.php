@@ -18,13 +18,11 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
         private TemporaryFileCleaner $temporaryFileCleaner,
     ) {}
 
-    /**
-     * @param  list<ArchiveEntry>  $entries
-     */
+    /** @param list<ArchiveEntry> $entries */
     public function build(array $entries, string $filename): ArchiveResult
     {
         if ($entries === []) {
-            throw new RuntimeException('Cannot create an empty archive.');
+            throw new RuntimeException('Archive entries are empty.');
         }
 
         $path = tempnam(sys_get_temp_dir(), 'omni-archive-');
@@ -41,9 +39,7 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
             $size = filesize($path);
 
             if ($size === false) {
-                throw new RuntimeException(
-                    'Failed to determine archive size.',
-                );
+                throw new RuntimeException('Failed to determine archive size.');
             }
 
             return new ArchiveResult(
@@ -66,33 +62,30 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
     {
         $zip = new ZipArchive;
 
-        $result = $zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE);
-
-        if ($result !== true) {
+        if ($zip->open($path, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('Failed to open ZIP archive.');
         }
 
-        $usedFilenames = [];
+        $usedFiles = [];
+        $usedDirectories = [];
 
         try {
             foreach ($entries as $entry) {
                 $this->validateEntry($entry);
 
-                $key = mb_strtolower($entry->filename, 'UTF-8');
-
-                if (isset($usedFilenames[$key])) {
-                    throw new RuntimeException('Duplicate archive entry.');
-                }
+                $this->registerArchivePath(
+                    $entry->archivePath,
+                    $usedFiles,
+                    $usedDirectories,
+                );
 
                 if (! $zip->addFile(
                     $entry->path,
-                    $entry->filename,
+                    $entry->archivePath,
                     flags: ZipArchive::FL_ENC_UTF_8,
                 )) {
                     throw new RuntimeException('Failed to add file to archive.');
                 }
-
-                $usedFilenames[$key] = true;
             }
 
             if (! $zip->close()) {
@@ -115,19 +108,67 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
             throw new RuntimeException('Archive source file is unavailable.');
         }
 
-        if (
-            $entry->filename === ''
-            || $entry->filename === '.'
-            || $entry->filename === '..'
-            || str_contains($entry->filename, '/')
-            || str_contains($entry->filename, '\\')
-            || preg_match(
-                '/[\x00-\x1F\x7F<>:"|?*]/',
-                $entry->filename,
-            ) !== 0
-            || ! mb_check_encoding($entry->filename, 'UTF-8')
-        ) {
-            throw new RuntimeException('Invalid archive entry filename.');
+        $this->validateArchivePath($entry->archivePath);
+    }
+
+    private function validateArchivePath(string $path): void
+    {
+        if ($path === '' || ! mb_check_encoding($path, 'UTF-8')) {
+            throw new RuntimeException('Invalid archive path.');
         }
+
+        foreach (explode('/', $path) as $segment) {
+            if (
+                $segment === ''
+                || $segment === '.'
+                || $segment === '..'
+                || preg_match('~[\x00-\x1F\x7F<>:"/\\\\|?*]~u', $segment) !== 0
+                || rtrim($segment, ' .') !== $segment
+            ) {
+                throw new RuntimeException('Invalid archive path segment.');
+            }
+
+            if (preg_match('~\A(?:CON|PRN|AUX|NUL|COM[1-9¹²³]|LPT[1-9¹²³])(?: *\.|$)~iu',
+                $segment,
+            ) !== 0) {
+                throw new RuntimeException('Reserved archive path segment.');
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, true>  $usedFiles
+     * @param  array<string, true>  $usedDirectories
+     */
+    private function registerArchivePath(
+        string $path,
+        array &$usedFiles,
+        array &$usedDirectories,
+    ): void {
+        $normalized = mb_strtolower($path, 'UTF-8');
+
+        if (isset($usedFiles[$normalized]) || isset($usedDirectories[$normalized])) {
+            throw new RuntimeException('Conflicting archive path.');
+        }
+
+        $segments = explode('/', $normalized);
+
+        array_pop($segments);
+
+        $directory = '';
+
+        foreach ($segments as $segment) {
+            $directory = $directory === ''
+                ? $segment
+                : $directory.'/'.$segment;
+
+            if (isset($usedFiles[$directory])) {
+                throw new RuntimeException('Archive directory conflicts with a file.');
+            }
+
+            $usedDirectories[$directory] = true;
+        }
+
+        $usedFiles[$normalized] = true;
     }
 }

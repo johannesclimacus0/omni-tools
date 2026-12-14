@@ -22,4 +22,19 @@ final readonly class HomeworkSubmission
     {
         return $this->fileUrl !== null;
     }
+
+    public function hasText(): bool
+    {
+        return $this->answerText !== null && trim($this->answerText) !== '';
+    }
+
+    public function isSubmitted(): bool
+    {
+        return $this->id !== null;
+    }
+
+    public function hasContent(): bool
+    {
+        return $this->hasFile() || $this->hasText();
+    }
 }

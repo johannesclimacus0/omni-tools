@@ -9,5 +9,7 @@ final readonly class HomeworkExportItem
     public function __construct(
         public string $issuedAt,
         public HomeworkSubmission $submission,
+        public int $taskId,
+        public string $title,
     ) {}
 }
