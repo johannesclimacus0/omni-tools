@@ -22,22 +22,23 @@ Route::middleware('auth:sanctum')->group(function (): void {
 });
 
 Route::prefix('omni')->group(static function (): void {
-    Route::group(
-        [],
+    Route::group([],
         base_path('src/Modules/Integration/Infrastructure/Routes/api.php'),
     );
 
-    Route::prefix('schedule')->group(
-        base_path('src/Modules/Schedule/Infrastructure/Routes/api.php'),
-    );
+    Route::middleware('omni.connected')->group(static function (): void {
+        Route::prefix('schedule')->group(
+            base_path('src/Modules/Schedule/Infrastructure/Routes/api.php'),
+        );
 
-    Route::prefix('homeworks')->group(
-        base_path('src/Modules/Homework/Infrastructure/Routes/api.php'),
-    );
+        Route::prefix('homeworks')->group(
+            base_path('src/Modules/Homework/Infrastructure/Routes/api.php'),
+        );
 
-    Route::prefix('workload')->group(
-        base_path('src/Modules/Workload/Infrastructure/Routes/api.php'),
-    );
+        Route::prefix('workload')->group(
+            base_path('src/Modules/Workload/Infrastructure/Routes/api.php'),
+        );
+    });
 });
 
 if (app()->isLocal()) {

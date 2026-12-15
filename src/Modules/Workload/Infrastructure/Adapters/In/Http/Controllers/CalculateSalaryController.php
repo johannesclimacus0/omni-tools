@@ -15,6 +15,7 @@ use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateSalaryRequest;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\SalaryResource;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 use OverflowException;
 
 final readonly class CalculateSalaryController
@@ -25,19 +26,7 @@ final readonly class CalculateSalaryController
 
     public function __invoke(CalculateSalaryRequest $request): JsonResponse
     {
-        if (! $request->hasSession()) {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
-
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         $reportQuery = new ReportQuery(
             sessionId: $sessionId,

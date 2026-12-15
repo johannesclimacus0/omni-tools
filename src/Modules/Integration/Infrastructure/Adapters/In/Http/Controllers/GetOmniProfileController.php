@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Resources\TeacherProfileResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class GetOmniProfileController
 {
@@ -17,15 +18,9 @@ final readonly class GetOmniProfileController
 
     public function __invoke(Request $request): JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
-
-        $profile = $this->getOmniProfile->execute($sessionId);
+        $profile = $this->getOmniProfile->execute(
+            OmniSessionResolver::requireId($request),
+        );
 
         return TeacherProfileResource::make($profile)
             ->response()

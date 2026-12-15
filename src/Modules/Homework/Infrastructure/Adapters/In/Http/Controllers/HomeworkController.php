@@ -9,6 +9,7 @@ use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\HomeworkRequest;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\HomeworkTaskResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class HomeworkController
 {
@@ -18,13 +19,7 @@ final readonly class HomeworkController
 
     public function __invoke(HomeworkRequest $request): JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         $query = new HomeworkQuery(
             sessionId: $sessionId,

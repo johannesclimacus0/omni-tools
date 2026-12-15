@@ -66,7 +66,9 @@ final class RedisOmniSessionStore
             ! is_array($session)
             || ! is_array($session['cookies'] ?? null)
             || ! is_string($session['csrf'] ?? null)
+            || trim($session['csrf']) === ''
             || ! is_string($session['idLocalHash'] ?? null)
+            || trim($session['idLocalHash']) === ''
         ) {
             throw new OmniSessionStorageException('Invalid Omni session.');
         }

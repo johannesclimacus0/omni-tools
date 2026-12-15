@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\NewHomeworkResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class GetNewHomeworksController
 {
@@ -17,13 +18,7 @@ final readonly class GetNewHomeworksController
 
     public function __invoke(Request $request): JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         $homeworks = $this->getNewHomeworks->execute($sessionId);
 

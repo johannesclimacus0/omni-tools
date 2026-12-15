@@ -7,6 +7,7 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Controll
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class DisconnectOmniController
 {
@@ -16,13 +17,13 @@ final readonly class DisconnectOmniController
 
     public function __invoke(Request $request): Response
     {
-        $sessionId = $request->session()->get('omni.session_id');
+        $sessionId = OmniSessionResolver::find($request);
 
-        if (is_string($sessionId)) {
+        if ($sessionId !== null) {
             $this->disconnectOmni->execute($sessionId);
-
-            $request->session()->forget('omni.session_id');
         }
+
+        OmniSessionResolver::forget($request);
 
         return response()->noContent();
     }

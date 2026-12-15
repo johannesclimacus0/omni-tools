@@ -11,6 +11,7 @@ use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Requests\GetScheduleRequest;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Resources\ScheduleItemResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class ScheduleController
 {
@@ -20,13 +21,7 @@ final readonly class ScheduleController
 
     public function __invoke(GetScheduleRequest $request): JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         $timezone = Config::string('omni.timezone');
 

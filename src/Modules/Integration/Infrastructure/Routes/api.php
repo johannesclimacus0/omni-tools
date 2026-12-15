@@ -10,6 +10,7 @@ use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Controllers\Ge
 Route::post('/connect', ConnectOmniController::class)
     ->middleware('throttle:10,1');
 
-Route::get('/profile', GetOmniProfileController::class);
+Route::get('/profile', GetOmniProfileController::class)
+    ->middleware('omni.connected');
 
 Route::post('/disconnect', DisconnectOmniController::class);

@@ -11,6 +11,7 @@ use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\ReportRequest;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\ReportResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class ReportController
 {
@@ -20,13 +21,7 @@ final readonly class ReportController
 
     public function __invoke(ReportRequest $request): JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || trim($sessionId) === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         $now = CarbonImmutable::now(
             Config::string('omni.timezone'),

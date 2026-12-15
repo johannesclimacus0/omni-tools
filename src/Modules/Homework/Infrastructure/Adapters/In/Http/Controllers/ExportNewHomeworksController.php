@@ -12,6 +12,7 @@ use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\ExportNewHomeworksRequest;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -25,13 +26,7 @@ final readonly class ExportNewHomeworksController
 
     public function __invoke(ExportNewHomeworksRequest $request): BinaryFileResponse|JsonResponse
     {
-        $sessionId = $request->session()->get('omni.session_id');
-
-        if (! is_string($sessionId) || $sessionId === '') {
-            return response()->json([
-                'message' => 'Omni connection required.',
-            ], 401);
-        }
+        $sessionId = OmniSessionResolver::requireId($request);
 
         try {
             $archive = $this->exportNewHomeworks->execute(

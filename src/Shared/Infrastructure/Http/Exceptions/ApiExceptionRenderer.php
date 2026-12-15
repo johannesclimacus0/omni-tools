@@ -10,10 +10,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
 
 final class ApiExceptionRenderer
@@ -55,6 +57,18 @@ final class ApiExceptionRenderer
                 'Failed to access Omni session.',
                 'OMNI_SESSION_STORAGE_FAILED',
                 500,
+            ),
+
+            $exception instanceof OmniConnectionRequiredException => self::error(
+                'Omni connection required.',
+                'OMNI_CONNECTION_REQUIRED',
+                401,
+            ),
+
+            $exception instanceof OmniSessionRequiredException => self::error(
+                'HTTP session is required.',
+                'OMNI_SESSION_REQUIRED',
+                400,
             ),
 
             default => self::error(

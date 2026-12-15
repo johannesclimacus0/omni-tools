@@ -11,8 +11,11 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
+use OmniTools\Shared\Infrastructure\Http\Middleware\EnsureOmniConnected;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionRequiredException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,6 +31,8 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->statefulApi();
+
+        $middleware->alias(['omni.connected' => EnsureOmniConnected::class]);
     })
     ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -65,5 +70,7 @@ return Application::configure(basePath: dirname(__DIR__))
             HomeworkExportException::class,
             OmniAuthenticationException::class,
             OmniSessionExpiredException::class,
+            OmniConnectionRequiredException::class,
+            OmniSessionRequiredException::class,
         ]);
     })->create();

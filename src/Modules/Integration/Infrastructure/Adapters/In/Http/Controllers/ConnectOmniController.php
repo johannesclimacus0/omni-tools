@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Resources\TeacherProfileResource;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
 
 final readonly class ConnectOmniController
 {
@@ -18,6 +19,8 @@ final readonly class ConnectOmniController
 
     public function __invoke(Request $request): JsonResponse
     {
+        OmniSessionResolver::ensureAvailable($request);
+
         $request->validate([
             'username' => 'required|string',
             'password' => 'required|string',
@@ -30,12 +33,7 @@ final readonly class ConnectOmniController
             ),
         );
 
-        $request->session()->regenerate(true);
-
-        $request->session()->put(
-            'omni.session_id',
-            $result->sessionId,
-        );
+        OmniSessionResolver::attach($request, $result->sessionId);
 
         return TeacherProfileResource::make($result->teacherProfile)
             ->response()
