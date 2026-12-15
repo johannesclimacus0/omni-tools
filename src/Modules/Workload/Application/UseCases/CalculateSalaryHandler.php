@@ -30,7 +30,7 @@ final readonly class CalculateSalaryHandler implements CalculateSalary
 
         $totalDuration = $this->salaryCalculator->calculateTotalDuration($durations);
 
-        $salary = $this->salaryCalculator->calculate($durations, $query->paymentRate,);
+        $salary = $this->salaryCalculator->calculate($durations, $query->paymentRate);
 
         return new SalaryResult(
             month: $query->reportQuery->month,

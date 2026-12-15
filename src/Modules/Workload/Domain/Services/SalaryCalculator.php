@@ -21,8 +21,7 @@ final class SalaryCalculator
     {
         return array_reduce(
             $durations,
-            static fn (Duration $total, Duration $duration): Duration =>
-            $total->add($duration),
+            static fn (Duration $total, Duration $duration): Duration => $total->add($duration),
             Duration::fromSeconds(0),
         );
     }

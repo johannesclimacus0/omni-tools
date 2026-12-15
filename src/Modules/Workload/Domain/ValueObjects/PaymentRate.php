@@ -69,7 +69,8 @@ final readonly class PaymentRate
         return $this->amount->isZero();
     }
 
-    public static function fromUnit(Money $amount, PaymentUnit $unit): self {
+    public static function fromUnit(Money $amount, PaymentUnit $unit): self
+    {
         return match ($unit) {
             PaymentUnit::AcademicHour => self::perAcademicHour($amount),
             PaymentUnit::Pair => self::perPair($amount),
