@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping;
 
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleItem;
+use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use RuntimeException;
 
 final class ScheduleMapper
 {
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     public function map(mixed $data): array
     {
         if (
@@ -43,7 +43,7 @@ final class ScheduleMapper
      * @param  array<array-key, mixed>  $lesson
      * @param  array<array-key, mixed>  $dates
      */
-    private function mapLesson(array $lesson, array $dates): ScheduleItem
+    private function mapLesson(array $lesson, array $dates): ScheduleItemDTO
     {
         $weekday = $this->integer($lesson['weekday'] ?? null);
         $lessonNumber = $this->integer($lesson['lenta'] ?? null);
@@ -54,7 +54,7 @@ final class ScheduleMapper
 
         $groups = $this->string($lesson['groups'] ?? null);
 
-        return new ScheduleItem(
+        return new ScheduleItemDTO(
             lessonNumber: $lessonNumber,
             weekday: $weekday,
             date: $this->string($dates[$weekday] ?? null),

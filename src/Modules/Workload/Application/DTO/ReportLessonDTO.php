@@ -6,7 +6,7 @@ namespace OmniTools\Modules\Workload\Application\DTO;
 
 use DateTimeImmutable;
 
-final readonly class ReportLesson
+final readonly class ReportLessonDTO
 {
     /**
      * @param  list<string>  $groupNames

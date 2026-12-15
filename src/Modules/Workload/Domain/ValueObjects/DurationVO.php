@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Workload\Domain\ValueObjects;
 use InvalidArgumentException;
 use OmniTools\Shared\Support\Math\IntegerMath;
 
-final readonly class Duration
+final readonly class DurationVO
 {
     private const int SECONDS_PER_MINUTE = 60;
 

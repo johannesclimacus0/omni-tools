@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Application\DTO;
 
-final readonly class ConnectionResult
+final readonly class ConnectionResultDTO
 {
     public function __construct(
         public string $sessionId,
-        public TeacherProfile $teacherProfile,
+        public TeacherProfileDTO $teacherProfile,
     ) {}
 }

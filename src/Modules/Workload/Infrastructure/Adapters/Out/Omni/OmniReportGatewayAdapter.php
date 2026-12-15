@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni;
 
-use OmniTools\Modules\Workload\Application\DTO\Report;
+use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
@@ -20,7 +20,7 @@ class OmniReportGatewayAdapter implements ReportGateway
         private ReportMapper $reportMapper,
     ) {}
 
-    public function getReport(ReportQuery $query): Report
+    public function getReport(ReportQuery $query): ReportDTO
     {
         $session = $this->sessionStore->get($query->sessionId);
 

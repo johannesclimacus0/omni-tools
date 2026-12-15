@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
-final readonly class HomeworkExportItem
+final readonly class HomeworkExportItemDTO
 {
     public function __construct(
         public int $taskId,
@@ -12,6 +12,6 @@ final readonly class HomeworkExportItem
         public string $subjectName,
         public string $title,
         public string $issuedAt,
-        public HomeworkSubmission $submission,
+        public HomeworkSubmissionDTO $submission,
     ) {}
 }

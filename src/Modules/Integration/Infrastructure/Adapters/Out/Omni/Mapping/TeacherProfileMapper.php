@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping;
 
-use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
+use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use RuntimeException;
 
 final class TeacherProfileMapper
 {
-    public function map(mixed $data): TeacherProfile
+    public function map(mixed $data): TeacherProfileDTO
     {
         if (! is_array($data)) {
             throw new RuntimeException('Invalid teacher profile.');
@@ -23,7 +23,7 @@ final class TeacherProfileMapper
             throw new RuntimeException('Invalid teacher profile.');
         }
 
-        return new TeacherProfile(
+        return new TeacherProfileDTO(
             externalId: $externalId,
             fullName: $fullName,
             position: $this->optionalString($data['post_teach'] ?? null),

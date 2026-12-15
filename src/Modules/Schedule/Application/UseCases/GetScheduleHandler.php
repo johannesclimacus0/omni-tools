@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Application\UseCases;
 
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleItem;
+use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
@@ -17,7 +17,7 @@ class GetScheduleHandler implements GetSchedule
         private ScheduleQueryValidator $validator,
     ) {}
 
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     public function execute(ScheduleQuery $query): array
     {
         $this->validator->validate($query);

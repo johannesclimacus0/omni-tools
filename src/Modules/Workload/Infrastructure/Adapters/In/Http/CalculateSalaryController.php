@@ -10,10 +10,10 @@ use InvalidArgumentException;
 use OmniTools\Modules\Workload\Application\DTO\CalculateSalaryQuery;
 use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
-use OmniTools\Modules\Workload\Domain\Enums\Currency;
-use OmniTools\Modules\Workload\Domain\Enums\PaymentUnit;
-use OmniTools\Modules\Workload\Domain\ValueObjects\Money;
-use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRate;
+use OmniTools\Modules\Workload\Domain\Enums\CurrencyEnum;
+use OmniTools\Modules\Workload\Domain\Enums\PaymentUnitEnum;
+use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
+use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateSalaryRequest;
 use OverflowException;
 use RuntimeException;
@@ -47,14 +47,14 @@ final readonly class CalculateSalaryController
                 year: $request->integer('year'),
             );
 
-            $unit = PaymentUnit::from($request->string('rate.unit')->toString());
+            $unit = PaymentUnitEnum::from($request->string('rate.unit')->toString());
 
-            $amount = new Money(
+            $amount = new MoneyVO(
                 cents: $request->integer('rate.amount'),
-                currency: Currency::from($request->string('rate.currency')->toString()),
+                currency: CurrencyEnum::from($request->string('rate.currency')->toString()),
             );
 
-            $paymentRate = PaymentRate::fromUnit($amount, $unit);
+            $paymentRate = PaymentRateVO::fromUnit($amount, $unit);
 
             $result = $this->calculateSalary->execute(
                 new CalculateSalaryQuery(

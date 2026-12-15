@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication;
 
 use GuzzleHttp\Cookie\CookieJar;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use RuntimeException;
@@ -17,7 +17,7 @@ final readonly class OmniAuthenticator
         private CsrfExtractor $csrfExtractor,
     ) {}
 
-    public function authenticate(Credentials $credentials): OmniSession
+    public function authenticate(CredentialsDTO $credentials): OmniSession
     {
         $cookies = new CookieJar;
 

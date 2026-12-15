@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Application\UseCases;
 
-use OmniTools\Modules\Workload\Application\DTO\Report;
+use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
@@ -17,7 +17,7 @@ class GetReportHandler implements GetReport
         private ReportQueryValidator $validator,
     ) {}
 
-    public function execute(ReportQuery $query): Report
+    public function execute(ReportQuery $query): ReportDTO
     {
         $this->validator->validate($query);
 

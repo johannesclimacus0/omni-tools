@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Archive;
 
-use OmniTools\Modules\Homework\Application\DTO\ArchiveEntry;
-use OmniTools\Modules\Homework\Application\DTO\ArchiveResult;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveEntryDTO;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use RuntimeException;
@@ -18,8 +18,8 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
         private TemporaryFileCleaner $temporaryFileCleaner,
     ) {}
 
-    /** @param list<ArchiveEntry> $entries */
-    public function build(array $entries, string $filename): ArchiveResult
+    /** @param list<ArchiveEntryDTO> $entries */
+    public function build(array $entries, string $filename): ArchiveResultDTO
     {
         if ($entries === []) {
             throw new RuntimeException('Archive entries are empty.');
@@ -42,7 +42,7 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
                 throw new RuntimeException('Failed to determine archive size.');
             }
 
-            return new ArchiveResult(
+            return new ArchiveResultDTO(
                 path: $path,
                 filename: $filename,
                 size: $size,
@@ -56,7 +56,7 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
     }
 
     /**
-     * @param  list<ArchiveEntry>  $entries
+     * @param  list<ArchiveEntryDTO>  $entries
      */
     private function writeArchive(string $path, array $entries): void
     {
@@ -102,7 +102,7 @@ final readonly class ZipArchiveBuilder implements ArchiveBuilder
         }
     }
 
-    private function validateEntry(ArchiveEntry $entry): void
+    private function validateEntry(ArchiveEntryDTO $entry): void
     {
         if (! is_file($entry->path) || ! is_readable($entry->path)) {
             throw new RuntimeException('Archive source file is unavailable.');

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Application\DTO;
 
-final readonly class TeacherProfile
+final readonly class TeacherProfileDTO
 {
     public function __construct(
         public int $externalId,

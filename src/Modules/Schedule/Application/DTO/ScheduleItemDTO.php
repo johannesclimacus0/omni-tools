@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Application\DTO;
 
-final readonly class ScheduleItem
+final readonly class ScheduleItemDTO
 {
     /** @param list<string> $groups */
     public function __construct(

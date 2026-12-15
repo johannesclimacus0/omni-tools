@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use RuntimeException;
 
@@ -26,7 +26,7 @@ class ConnectOmniController
 
         try {
             $result = $this->connectOmni->execute(
-                new Credentials(
+                new CredentialsDTO(
                     username: $request->string('username')->toString(),
                     password: $request->string('password')->toString()
                 )

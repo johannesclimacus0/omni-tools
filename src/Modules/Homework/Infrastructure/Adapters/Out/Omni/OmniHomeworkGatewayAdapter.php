@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni;
 
 use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
@@ -20,7 +20,7 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
         private HomeworkMapper $mapper,
     ) {}
 
-    /** @return list<HomeworkTask> */
+    /** @return list<HomeworkTaskDTO> */
     public function getHomework(HomeworkQuery $query): array
     {
         $session = $this->sessionStore->get($query->sessionId);

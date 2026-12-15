@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Actions;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 
-final readonly class ResolveHomeworkArchivePaths
+final readonly class ResolveHomeworkArchivePathsAction
 {
     public function __construct(
-        private GenerateHomeworkPath $generateHomeworkPath,
+        private GenerateHomeworkPathAction $generateHomeworkPath,
     ) {}
 
     /**
-     * @param  list<HomeworkExportItem>  $items
+     * @param  list<HomeworkExportItemDTO>  $items
      * @return list<array{
-     *     item: HomeworkExportItem,
+     *     item: HomeworkExportItemDTO,
      *     directory: string
      * }>
      */

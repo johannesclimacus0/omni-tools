@@ -8,11 +8,11 @@ use InvalidArgumentException;
 use OmniTools\Modules\Workload\Domain\Enums\PaymentUnitEnum;
 use OmniTools\Shared\Support\Math\IntegerMath;
 
-final readonly class PaymentRate
+final readonly class PaymentRateVO
 {
     private function __construct(
-        public Money $amount,
-        public Duration $unit,
+        public MoneyVO $amount,
+        public DurationVO $unit,
     ) {
         if ($amount->isNegative()) {
             throw new InvalidArgumentException('Payment rate cannot be negative.');
@@ -23,27 +23,27 @@ final readonly class PaymentRate
         }
     }
 
-    public static function perAcademicHour(Money $amount): self
+    public static function perAcademicHour(MoneyVO $amount): self
     {
-        return new self($amount, Duration::fromAcademicHours(1));
+        return new self($amount, DurationVO::fromAcademicHours(1));
     }
 
-    public static function perPair(Money $amount): self
+    public static function perPair(MoneyVO $amount): self
     {
-        return new self($amount, Duration::fromAcademicHours(2));
+        return new self($amount, DurationVO::fromAcademicHours(2));
     }
 
-    public static function perHour(Money $amount): self
+    public static function perHour(MoneyVO $amount): self
     {
-        return new self($amount, Duration::fromHours(1));
+        return new self($amount, DurationVO::fromHours(1));
     }
 
-    public static function perDuration(Money $amount, Duration $unit): self
+    public static function perDuration(MoneyVO $amount, DurationVO $unit): self
     {
         return new self($amount, $unit);
     }
 
-    public function calculate(Duration $duration): Money
+    public function calculate(DurationVO $duration): MoneyVO
     {
         $product = IntegerMath::multiply($this->amount->cents, $duration->toSeconds());
 
@@ -56,7 +56,7 @@ final readonly class PaymentRate
             $cents = IntegerMath::add($cents, 1);
         }
 
-        return new Money($cents, $this->amount->currency);
+        return new MoneyVO($cents, $this->amount->currency);
     }
 
     public function equals(self $other): bool
@@ -69,7 +69,7 @@ final readonly class PaymentRate
         return $this->amount->isZero();
     }
 
-    public static function fromUnit(Money $amount, PaymentUnitEnum $unit): self
+    public static function fromUnit(MoneyVO $amount, PaymentUnitEnum $unit): self
     {
         return match ($unit) {
             PaymentUnitEnum::AcademicHour => self::perAcademicHour($amount),

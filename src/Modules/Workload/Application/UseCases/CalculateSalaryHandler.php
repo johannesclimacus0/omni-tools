@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Application\UseCases;
 
 use OmniTools\Modules\Workload\Application\DTO\CalculateSalaryQuery;
-use OmniTools\Modules\Workload\Application\DTO\ReportLesson;
-use OmniTools\Modules\Workload\Application\DTO\SalaryResult;
+use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
+use OmniTools\Modules\Workload\Application\DTO\SalaryResultDTO;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Domain\Services\SalaryCalculator;
-use OmniTools\Modules\Workload\Domain\ValueObjects\Duration;
+use OmniTools\Modules\Workload\Domain\ValueObjects\DurationVO;
 
 final readonly class CalculateSalaryHandler implements CalculateSalary
 {
@@ -19,12 +19,12 @@ final readonly class CalculateSalaryHandler implements CalculateSalary
         private SalaryCalculator $salaryCalculator,
     ) {}
 
-    public function execute(CalculateSalaryQuery $query): SalaryResult
+    public function execute(CalculateSalaryQuery $query): SalaryResultDTO
     {
         $report = $this->getReport->execute($query->reportQuery);
 
         $durations = array_map(
-            static fn (ReportLesson $lesson): Duration => Duration::fromSeconds($lesson->durationSeconds),
+            static fn (ReportLessonDTO $lesson): DurationVO => DurationVO::fromSeconds($lesson->durationSeconds),
             $report->lessons,
         );
 
@@ -32,7 +32,7 @@ final readonly class CalculateSalaryHandler implements CalculateSalary
 
         $salary = $this->salaryCalculator->calculate($durations, $query->paymentRate);
 
-        return new SalaryResult(
+        return new SalaryResultDTO(
             month: $query->reportQuery->month,
             year: $query->reportQuery->year,
             lessonCount: count($report->lessons),

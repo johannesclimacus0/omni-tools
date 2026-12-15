@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Domain\Enums;
 
-enum Currency: string
+enum CurrencyEnum: string
 {
     case RUB = 'RUB';
     case USD = 'USD';

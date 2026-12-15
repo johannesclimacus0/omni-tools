@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Actions;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 
-final class GenerateHomeworkAnswer
+final class GenerateHomeworkAnswerAction
 {
-    public function execute(HomeworkExportItem $item): string
+    public function execute(HomeworkExportItemDTO $item): string
     {
         $submission = $item->submission;
 

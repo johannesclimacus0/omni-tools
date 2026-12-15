@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
-final readonly class HomeworkTask
+final readonly class HomeworkTaskDTO
 {
-    /** @param list<HomeworkSubmission> $submissions */
+    /** @param list<HomeworkSubmissionDTO> $submissions */
     public function __construct(
         public int $id,
         public int $groupId,

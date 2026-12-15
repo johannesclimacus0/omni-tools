@@ -6,11 +6,11 @@ namespace OmniTools\Modules\Workload\Application\DTO;
 
 use DateTimeImmutable;
 
-final readonly class Report
+final readonly class ReportDTO
 {
     /**
-     * @param  list<ReportLesson>  $lessons
-     * @param  list<ReportDiscipline>  $disciplines
+     * @param  list<ReportLessonDTO>  $lessons
+     * @param  list<ReportDisciplineDTO>  $disciplines
      */
     public function __construct(
         public int $teacherId,

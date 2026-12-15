@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
-final readonly class HomeworkSubmission
+final readonly class HomeworkSubmissionDTO
 {
     public function __construct(
         public ?int $id,

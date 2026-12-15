@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni;
 
-use OmniTools\Modules\Integration\Application\DTO\ConnectionResult;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
-use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
+use OmniTools\Modules\Integration\Application\DTO\ConnectionResultDTO;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
+use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
@@ -24,7 +24,7 @@ final readonly class OmniGatewayAdapter implements OmniGateway
         private RedisOmniSessionStore $sessionStore,
     ) {}
 
-    public function connect(Credentials $credentials): ConnectionResult
+    public function connect(CredentialsDTO $credentials): ConnectionResultDTO
     {
         $session = $this->authenticator->authenticate($credentials);
 
@@ -32,10 +32,10 @@ final readonly class OmniGatewayAdapter implements OmniGateway
 
         $sessionId = $this->sessionStore->save($session);
 
-        return new ConnectionResult($sessionId, $profile);
+        return new ConnectionResultDTO($sessionId, $profile);
     }
 
-    public function getProfile(string $sessionId): TeacherProfile
+    public function getProfile(string $sessionId): TeacherProfileDTO
     {
         $session = $this->sessionStore->get($sessionId);
 
@@ -47,7 +47,7 @@ final readonly class OmniGatewayAdapter implements OmniGateway
         $this->sessionStore->delete($sessionId);
     }
 
-    private function fetchProfile(OmniSession $session): TeacherProfile
+    private function fetchProfile(OmniSession $session): TeacherProfileDTO
     {
         $response = $this->httpClient->create($session->cookies)
             ->acceptJson()

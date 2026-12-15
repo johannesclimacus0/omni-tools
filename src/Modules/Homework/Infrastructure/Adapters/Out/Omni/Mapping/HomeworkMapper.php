@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmission;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
-use OmniTools\Modules\Homework\Application\DTO\NewHomework;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmissionDTO;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
+use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use RuntimeException;
 
 class HomeworkMapper
 {
-    /** @return list<HomeworkTask> */
+    /** @return list<HomeworkTaskDTO> */
     public function mapHomeworks(mixed $data): array
     {
         if (
@@ -45,7 +45,7 @@ class HomeworkMapper
         return $tasks;
     }
 
-    /** @return list<NewHomework> */
+    /** @return list<NewHomeworkDTO> */
     public function mapNewHomeworks(mixed $data): array
     {
         if (! is_array($data) || ! is_array($data['homework'] ?? null)) {
@@ -68,9 +68,9 @@ class HomeworkMapper
     /**
      * @param  array<array-key, mixed>  $submission
      */
-    private function mapSubmission(array $submission): HomeworkSubmission
+    private function mapSubmission(array $submission): HomeworkSubmissionDTO
     {
-        return new HomeworkSubmission(
+        return new HomeworkSubmissionDTO(
             id: $this->nullableInteger($submission['id_domzadstud'] ?? null),
             studentId: $this->integer($submission['stud_stud'] ?? null),
             studentName: $this->string($submission['fio_stud'] ?? null),
@@ -85,11 +85,11 @@ class HomeworkMapper
 
     /**
      * @param  array<array-key, mixed>  $task
-     * @param  list<HomeworkSubmission>  $submissions
+     * @param  list<HomeworkSubmissionDTO>  $submissions
      */
-    private function mapTask(array $task, array $submissions): HomeworkTask
+    private function mapTask(array $task, array $submissions): HomeworkTaskDTO
     {
-        return new HomeworkTask(
+        return new HomeworkTaskDTO(
             id: $this->integer($task['id_domzad'] ?? null),
             groupId: $this->integer($task['id_tgroups'] ?? null),
             title: $this->string($task['dz_theme'] ?? null),
@@ -102,15 +102,15 @@ class HomeworkMapper
     }
 
     /** @param array<array-key, mixed> $homework */
-    private function mapNewHomework(array $homework): NewHomework
+    private function mapNewHomework(array $homework): NewHomeworkDTO
     {
-        return new NewHomework(
+        return new NewHomeworkDTO(
             taskId: $this->integer($homework['id_domzad'] ?? null),
             subjectId: $this->integer($homework['id_spec'] ?? null),
             subjectName: $this->string($homework['name_spec'] ?? null),
             title: $this->string($homework['theme'] ?? null),
             issuedAt: $this->string($homework['teach_date'] ?? null),
-            submission: new HomeworkSubmission(
+            submission: new HomeworkSubmissionDTO(
                 id: $this->integer($homework['id'] ?? null),
                 studentId: $this->integer($homework['id_stud'] ?? null),
                 studentName: $this->string($homework['fio_stud'] ?? null),

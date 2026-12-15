@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Actions;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 
-final class GenerateHomeworkPath
+final class GenerateHomeworkPathAction
 {
-    public function execute(HomeworkExportItem $item, string $filename,
+    public function execute(HomeworkExportItemDTO $item, string $filename,
     ): string {
         return implode('/', [
             ...$this->directorySegments($item),
@@ -17,7 +17,7 @@ final class GenerateHomeworkPath
     }
 
     /** @return array{group: string, subject: string, task: string, student: string} */
-    public function directorySegments(HomeworkExportItem $item): array
+    public function directorySegments(HomeworkExportItemDTO $item): array
     {
         return [
             'group' => $this->sanitizeSegment($item->submission->groupName),

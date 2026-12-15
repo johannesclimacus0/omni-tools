@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
-use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchive;
-use OmniTools\Modules\Homework\Application\DTO\ArchiveResult;
+use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchiveAction;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
 use OmniTools\Modules\Homework\Application\DTO\ExportNewHomeworksCommand;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
@@ -16,10 +16,10 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
 {
     public function __construct(
         private GetNewHomeworks $getNewHomeworks,
-        private BuildHomeworkArchive $buildHomeworkArchive,
+        private BuildHomeworkArchiveAction $buildHomeworkArchive,
     ) {}
 
-    public function execute(ExportNewHomeworksCommand $command): ArchiveResult
+    public function execute(ExportNewHomeworksCommand $command): ArchiveResultDTO
     {
         $homeworks = $this->getNewHomeworks->execute($command->sessionId);
 
@@ -50,7 +50,7 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
                 throw new HomeworkExportException('Selected homework is unavailable.');
             }
 
-            $items[] = new HomeworkExportItem(
+            $items[] = new HomeworkExportItemDTO(
                 taskId: $homework->taskId,
                 subjectId: $homework->subjectId,
                 subjectName: $homework->subjectName,

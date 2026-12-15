@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out;
 use finfo;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
-use OmniTools\Modules\Homework\Application\DTO\DownloadedFile;
+use OmniTools\Modules\Homework\Application\DTO\DownloadedFileDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
@@ -22,7 +22,7 @@ final class OmniFileDownloader implements FileDownloader
 
     private const int DOWNLOAD_TIMEOUT = 60;
 
-    public function download(string $url): DownloadedFile
+    public function download(string $url): DownloadedFileDTO
     {
         $this->validateUrl($url, 'fs.top-academy.ru');
 
@@ -84,7 +84,7 @@ final class OmniFileDownloader implements FileDownloader
 
                 $mimeType = new finfo(FILEINFO_MIME_TYPE)->file($tempFilePath);
 
-                return new DownloadedFile(
+                return new DownloadedFileDTO(
                     path: $tempFilePath,
                     filename: $filename,
                     mimeType: $mimeType ?: 'application/octet-stream',

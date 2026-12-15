@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OmniTools\Modules\Homework\Application\DTO\NewHomework;
+use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use RuntimeException;
 
@@ -38,7 +38,7 @@ final readonly class GetNewHomeworksController
         }
 
         return response()->json(array_map(
-            static fn (NewHomework $homework): array => [
+            static fn (NewHomeworkDTO $homework): array => [
                 'taskId' => $homework->taskId,
                 'subjectId' => $homework->subjectId,
                 'subjectName' => $homework->subjectName,

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni;
 
 use DateTimeImmutable;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleItem;
+use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Calendar\WeekOffsetCalculator;
@@ -24,7 +24,7 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
         private ScheduleMapper $mapper,
     ) {}
 
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     public function getSchedule(ScheduleQuery $query): array
     {
         $session = $this->sessionStore->get($query->sessionId);
@@ -41,13 +41,13 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
 
         $items = $this->filterByDate($items, $query);
 
-        usort($items, static fn (ScheduleItem $a, ScheduleItem $b): int => [$a->date, $a->lessonNumber] <=> [$b->date, $b->lessonNumber],
+        usort($items, static fn (ScheduleItemDTO $a, ScheduleItemDTO $b): int => [$a->date, $a->lessonNumber] <=> [$b->date, $b->lessonNumber],
         );
 
         return $items;
     }
 
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     private function fetchWeek(OmniSession $session, int $week): array
     {
         $response = $this->httpClient
@@ -71,15 +71,15 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
     }
 
     /**
-     * @param  list<ScheduleItem>  $items
-     * @return list<ScheduleItem>
+     * @param  list<ScheduleItemDTO>  $items
+     * @return list<ScheduleItemDTO>
      */
     private function filterByDate(array $items, ScheduleQuery $query): array
     {
         $from = $query->from->format('Y-m-d');
         $to = $query->to->format('Y-m-d');
 
-        return array_values(array_filter($items, static fn (ScheduleItem $item): bool => $item->date >= $from && $item->date <= $to,
+        return array_values(array_filter($items, static fn (ScheduleItemDTO $item): bool => $item->date >= $from && $item->date <= $to,
         ));
     }
 }

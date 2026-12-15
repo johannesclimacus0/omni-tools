@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Actions;
 
-use OmniTools\Modules\Homework\Application\DTO\ArchiveEntry;
-use OmniTools\Modules\Homework\Application\DTO\ArchiveResult;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveEntryDTO;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileWriter;
 
-final readonly class BuildHomeworkArchive
+final readonly class BuildHomeworkArchiveAction
 {
     private const int MAX_SUBMISSIONS = 100;
 
@@ -23,22 +23,22 @@ final readonly class BuildHomeworkArchive
 
     public function __construct(
         private FileDownloader $fileDownloader,
-        private GenerateHomeworkPath $generateHomeworkPath,
-        private GenerateHomeworkAnswer $generateHomeworkAnswer,
-        private ResolveHomeworkArchivePaths $resolveHomeworkArchivePaths,
+        private GenerateHomeworkPathAction $generateHomeworkPath,
+        private GenerateHomeworkAnswerAction $generateHomeworkAnswer,
+        private ResolveHomeworkArchivePathsAction $resolveHomeworkArchivePaths,
         private TemporaryFileWriter $temporaryFileWriter,
         private ArchiveBuilder $archiveBuilder,
         private TemporaryFileCleaner $temporaryFileCleaner,
     ) {}
 
     /**
-     * @param  list<HomeworkExportItem>  $items
+     * @param  list<HomeworkExportItemDTO>  $items
      */
-    public function execute(array $items, string $archiveFilename): ArchiveResult
+    public function execute(array $items, string $archiveFilename): ArchiveResultDTO
     {
         $items = array_values(array_filter(
             $items,
-            static fn (HomeworkExportItem $item): bool => $item->submission->isSubmitted(),
+            static fn (HomeworkExportItemDTO $item): bool => $item->submission->isSubmitted(),
         ));
 
         $this->validateItems($items);
@@ -77,7 +77,7 @@ final readonly class BuildHomeworkArchive
                     $totalSize + $answer->size,
                 );
 
-                $entries[] = new ArchiveEntry(
+                $entries[] = new ArchiveEntryDTO(
                     path: $answer->path,
                     archivePath: $entry['answerPath'],
                 );
@@ -101,7 +101,7 @@ final readonly class BuildHomeworkArchive
                     $usedPaths,
                 );
 
-                $entries[] = new ArchiveEntry(
+                $entries[] = new ArchiveEntryDTO(
                     path: $file->path,
                     archivePath: $archivePath,
                 );
@@ -119,7 +119,7 @@ final readonly class BuildHomeworkArchive
     }
 
     /**
-     * @param  list<HomeworkExportItem>  $items
+     * @param  list<HomeworkExportItemDTO>  $items
      */
     private function validateItems(array $items): void
     {

@@ -6,18 +6,18 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OmniTools\Modules\Workload\Application\DTO\Report;
-use OmniTools\Modules\Workload\Application\DTO\ReportDiscipline;
-use OmniTools\Modules\Workload\Application\DTO\ReportLesson;
+use OmniTools\Modules\Workload\Application\DTO\ReportDisciplineDTO;
+use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
+use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
 use RuntimeException;
 
 final class ReportMapper
 {
-    public function map(mixed $data): Report
+    public function map(mixed $data): ReportDTO
     {
         $data = $this->asArray($data);
 
-        return new Report(
+        return new ReportDTO(
             teacherId: $this->asInt($data['teach'] ?? null),
             startsAt: $this->asDate($data['start'] ?? null),
             endsAt: $this->asDate($data['end'] ?? null),
@@ -31,7 +31,7 @@ final class ReportMapper
         );
     }
 
-    /** @return list<ReportDiscipline> */
+    /** @return list<ReportDisciplineDTO> */
     private function mapDisciplines(mixed $data): array
     {
         $data = $this->asArray($data);
@@ -48,11 +48,11 @@ final class ReportMapper
         return $disciplines;
     }
 
-    private function mapDiscipline(string $name, mixed $data): ReportDiscipline
+    private function mapDiscipline(string $name, mixed $data): ReportDisciplineDTO
     {
         $data = $this->asArray($data);
 
-        return new ReportDiscipline(
+        return new ReportDisciplineDTO(
             name: $name,
             lessonCount: $this->asInt($data['count_lenta'] ?? null),
             durationSeconds: $this->asInt($data['duration'] ?? null),
@@ -60,7 +60,7 @@ final class ReportMapper
     }
 
     /**
-     * @return list<ReportLesson>
+     * @return list<ReportLessonDTO>
      */
     private function mapLessons(mixed $data): array
     {
@@ -79,11 +79,11 @@ final class ReportMapper
         return $lessons;
     }
 
-    private function mapLesson(mixed $lesson): ReportLesson
+    private function mapLesson(mixed $lesson): ReportLessonDTO
     {
         $data = $this->asArray($lesson);
 
-        return new ReportLesson(
+        return new ReportLessonDTO(
             scheduleId: $this->asInt($data['id_rasp'] ?? null),
             lessonNumber: $this->asInt($data['nlenta'] ?? null),
             date: $this->asDate($data['date_vizit'] ?? null),

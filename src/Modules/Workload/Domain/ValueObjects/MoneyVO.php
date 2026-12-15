@@ -8,10 +8,10 @@ use InvalidArgumentException;
 use OmniTools\Modules\Workload\Domain\Enums\CurrencyEnum;
 use OmniTools\Shared\Support\Math\IntegerMath;
 
-final readonly class Money
+final readonly class MoneyVO
 {
     public function __construct(
-        public int          $cents,
+        public int $cents,
         public CurrencyEnum $currency,
     ) {}
 
