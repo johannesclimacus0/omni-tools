@@ -9,7 +9,7 @@ use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 final readonly class ExportHomeworkCommand
 {
     /**
-     * @param list<int> $taskIds
+     * @param  list<int>  $taskIds
      */
     public function __construct(
         public HomeworkQuery $query,
