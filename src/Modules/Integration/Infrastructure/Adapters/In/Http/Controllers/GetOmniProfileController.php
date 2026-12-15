@@ -36,6 +36,6 @@ class GetOmniProfileController
         }
 
         return TeacherProfileResource::make($profile)->response();
-            //->header('Cache-Control', 'private, no-store');
+        // ->header('Cache-Control', 'private, no-store');
     }
 }

@@ -13,6 +13,7 @@ class UserResource extends JsonResource
 {
     /** @var string|null */
     public static $wrap = 'data';
+
     /**
      * Transform the resource into an array.
      *

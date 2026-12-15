@@ -7,7 +7,6 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\NewHomeworkResource;
 use RuntimeException;
