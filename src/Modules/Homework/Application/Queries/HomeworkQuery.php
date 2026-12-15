@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Homework\Application\DTO;
+namespace OmniTools\Modules\Homework\Application\Queries;
 
 final readonly class HomeworkQuery
 {

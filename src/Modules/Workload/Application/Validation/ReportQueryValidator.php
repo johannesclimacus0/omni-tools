@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Application\Validation;
 
 use InvalidArgumentException;
-use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
+use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 
 class ReportQueryValidator
 {

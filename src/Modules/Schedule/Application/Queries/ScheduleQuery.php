@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Schedule\Application\DTO;
+namespace OmniTools\Modules\Schedule\Application\Queries;
 
 use DateTimeImmutable;
 

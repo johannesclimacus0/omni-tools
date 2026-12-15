@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Application\Validation;
 
 use InvalidArgumentException;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
+use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 
 class HomeworkQueryValidator
 {

@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Schedule\Application\UseCases;
 
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
+use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Validation\ScheduleQueryValidator;
 
 class GetScheduleHandler implements GetSchedule

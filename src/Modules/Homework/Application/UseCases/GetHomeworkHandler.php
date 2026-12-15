@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
+use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Application\Validation\HomeworkQueryValidator;
 
 class GetHomeworkHandler implements GetHomework

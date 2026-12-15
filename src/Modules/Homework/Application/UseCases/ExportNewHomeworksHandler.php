@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
 use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchiveAction;
+use OmniTools\Modules\Homework\Application\Commands\ExportNewHomeworksCommand;
 use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
-use OmniTools\Modules\Homework\Application\DTO\ExportNewHomeworksCommand;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;

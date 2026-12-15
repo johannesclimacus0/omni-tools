@@ -8,8 +8,8 @@ use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
+use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Requests\GetScheduleRequest;
 
 final readonly class ScheduleController

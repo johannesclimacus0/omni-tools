@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
-use OmniTools\Modules\Homework\Application\DTO\ExportNewHomeworksCommand;
+use OmniTools\Modules\Homework\Application\Commands\ExportNewHomeworksCommand;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;

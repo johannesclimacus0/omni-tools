@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni;
 
 use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
-use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;

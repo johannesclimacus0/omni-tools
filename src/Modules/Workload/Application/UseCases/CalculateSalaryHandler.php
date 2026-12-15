@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Application\UseCases;
 
-use OmniTools\Modules\Workload\Application\DTO\CalculateSalaryQuery;
 use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
 use OmniTools\Modules\Workload\Application\DTO\SalaryResultDTO;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
+use OmniTools\Modules\Workload\Application\Queries\CalculateSalaryQuery;
 use OmniTools\Modules\Workload\Domain\Services\SalaryCalculator;
 use OmniTools\Modules\Workload\Domain\ValueObjects\DurationVO;
 

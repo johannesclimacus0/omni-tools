@@ -8,8 +8,8 @@ use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
-use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
+use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\ReportRequest;
 use RuntimeException;
 

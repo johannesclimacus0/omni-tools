@@ -6,8 +6,8 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http;
 
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
+use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\HomeworkRequest;
 
 class HomeworkController

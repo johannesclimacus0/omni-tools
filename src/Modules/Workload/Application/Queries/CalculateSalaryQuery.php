@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Workload\Application\DTO;
+namespace OmniTools\Modules\Workload\Application\Queries;
 
 use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 

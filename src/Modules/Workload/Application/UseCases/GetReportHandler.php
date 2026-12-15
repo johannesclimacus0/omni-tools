@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Application\UseCases;
 
 use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
-use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Application\Validation\ReportQueryValidator;
 
 class GetReportHandler implements GetReport

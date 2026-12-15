@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Schedule\Application\Validation;
 
 use InvalidArgumentException;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
+use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 
 class ScheduleQueryValidator
 {

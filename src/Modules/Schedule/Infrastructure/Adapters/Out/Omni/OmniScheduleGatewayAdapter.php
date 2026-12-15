@@ -6,8 +6,8 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni;
 
 use DateTimeImmutable;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
+use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Calendar\WeekOffsetCalculator;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping\ScheduleMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
