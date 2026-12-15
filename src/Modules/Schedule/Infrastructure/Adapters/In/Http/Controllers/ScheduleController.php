@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Requests\GetScheduleRequest;
+use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Resources\ScheduleItemResource;
 
 final readonly class ScheduleController
 {
@@ -50,6 +51,6 @@ final readonly class ScheduleController
             ], 422);
         }
 
-        return response()->json($items);
+        return ScheduleItemResource::collection($items)->response();
     }
 }

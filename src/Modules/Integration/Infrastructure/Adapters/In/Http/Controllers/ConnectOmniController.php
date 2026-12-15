@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
+use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Resources\TeacherProfileResource;
 use RuntimeException;
 
 class ConnectOmniController
@@ -40,6 +41,6 @@ class ConnectOmniController
         $request->session()->regenerate(true);
         $request->session()->put('omni.session_id', $result->sessionId);
 
-        return response()->json($result->teacherProfile);
+        return TeacherProfileResource::make($result->teacherProfile)->response();
     }
 }

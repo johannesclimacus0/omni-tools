@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\NewHomeworkResource;
 use RuntimeException;
 
 final readonly class GetNewHomeworksController
@@ -37,23 +38,8 @@ final readonly class GetNewHomeworksController
             ], 502);
         }
 
-        return response()->json(array_map(
-            static fn (NewHomeworkDTO $homework): array => [
-                'taskId' => $homework->taskId,
-                'subjectId' => $homework->subjectId,
-                'subjectName' => $homework->subjectName,
-                'title' => $homework->title,
-                'issuedAt' => $homework->issuedAt,
-                'submissionId' => $homework->submission->id,
-                'studentId' => $homework->submission->studentId,
-                'studentName' => $homework->submission->studentName,
-                'groupName' => $homework->submission->groupName,
-                'submittedAt' => $homework->submission->submittedAt,
-                'mark' => $homework->submission->mark,
-                'answerText' => $homework->submission->answerText,
-                'hasFile' => $homework->submission->hasFile(),
-            ],
-            $homeworks,
-        ))->header('Cache-Control', 'private, no-store');
+        return NewHomeworkResource::collection($homeworks)
+            ->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 }

@@ -15,6 +15,7 @@ use OmniTools\Modules\Workload\Domain\Enums\PaymentUnitEnum;
 use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
 use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateSalaryRequest;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\SalaryResource;
 use OverflowException;
 use RuntimeException;
 
@@ -63,25 +64,9 @@ final readonly class CalculateSalaryController
                 ),
             );
 
-            return response()->json([
-                'month' => $result->month,
-                'year' => $result->year,
-                'lessonCount' => $result->lessonCount,
-                'durationSeconds' => $result->duration->toSeconds(),
-                'academicHours' => $result->duration->toAcademicHours(),
-                'rate' => [
-                    'amount' => $result->paymentRate->amount->cents,
-                    'currency' => $result->paymentRate->amount->currency->value,
-                    'unit' => $unit->value,
-                    'unitSeconds' => $result->paymentRate->unit->toSeconds(),
-                ],
-                'salary' => [
-                    'amount' => $result->salary->cents,
-                    'currency' => $result->salary->currency->value,
-                ],
-            ], 200, [
-                'Cache-Control' => 'private, no-store',
-            ]);
+            return SalaryResource::make($result, $unit)
+                ->response()
+                ->header('Cache-Control', 'private, no-store');
         } catch (InvalidArgumentException|OverflowException $exception) {
             return response()->json([
                 'message' => $exception->getMessage(),

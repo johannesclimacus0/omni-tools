@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\ReportRequest;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\ReportResource;
 use RuntimeException;
 
 class ReportController
@@ -49,6 +50,8 @@ class ReportController
             ], 502);
         }
 
-        return response()->json($report)->header('Cache-Control', 'private, no-store');
+        return ReportResource::make($report)
+            ->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 }

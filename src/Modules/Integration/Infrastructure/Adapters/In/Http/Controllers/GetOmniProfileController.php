@@ -8,6 +8,7 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
+use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Resources\TeacherProfileResource;
 use RuntimeException;
 
 class GetOmniProfileController
@@ -34,6 +35,7 @@ class GetOmniProfileController
             ], 502);
         }
 
-        return response()->json($profile);
+        return TeacherProfileResource::make($profile)->response();
+            //->header('Cache-Control', 'private, no-store');
     }
 }

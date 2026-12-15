@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\HomeworkRequest;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\HomeworkTaskResource;
 
 class HomeworkController
 {
@@ -42,6 +43,6 @@ class HomeworkController
             ], 422);
         }
 
-        return response()->json($items);
+        return HomeworkTaskResource::collection($items)->response();
     }
 }
