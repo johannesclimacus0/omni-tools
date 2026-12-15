@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers;
 
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
-use InvalidArgumentException;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Queries\CalculateSalaryQuery;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
@@ -16,8 +14,8 @@ use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
 use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateSalaryRequest;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\SalaryResource;
+use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
 use OverflowException;
-use RuntimeException;
 
 final readonly class CalculateSalaryController
 {
@@ -41,40 +39,42 @@ final readonly class CalculateSalaryController
             ], 401);
         }
 
+        $reportQuery = new ReportQuery(
+            sessionId: $sessionId,
+            month: $request->integer('month'),
+            year: $request->integer('year'),
+        );
+
+        $unit = PaymentUnitEnum::from(
+            $request->string('rate.unit')->toString(),
+        );
+
+        $amount = new MoneyVO(
+            cents: $request->integer('rate.amount'),
+            currency: CurrencyEnum::from(
+                $request->string('rate.currency')->toString(),
+            ),
+        );
+
+        $paymentRate = PaymentRateVO::fromUnit($amount, $unit);
+
         try {
-            $reportQuery = new ReportQuery(
-                sessionId: $sessionId,
-                month: $request->integer('month'),
-                year: $request->integer('year'),
-            );
-
-            $unit = PaymentUnitEnum::from($request->string('rate.unit')->toString());
-
-            $amount = new MoneyVO(
-                cents: $request->integer('rate.amount'),
-                currency: CurrencyEnum::from($request->string('rate.currency')->toString()),
-            );
-
-            $paymentRate = PaymentRateVO::fromUnit($amount, $unit);
-
             $result = $this->calculateSalary->execute(
                 new CalculateSalaryQuery(
                     reportQuery: $reportQuery,
                     paymentRate: $paymentRate,
                 ),
             );
-
-            return SalaryResource::make($result, $unit)
-                ->response()
-                ->header('Cache-Control', 'private, no-store');
-        } catch (InvalidArgumentException|OverflowException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 422);
-        } catch (ConnectionException|RuntimeException) {
-            return response()->json([
-                'message' => 'Failed to calculate salary.',
-            ], 502);
+        } catch (OverflowException) {
+            return ApiExceptionRenderer::error(
+                'Salary calculation exceeds the supported range.',
+                'SALARY_CALCULATION_OVERFLOW',
+                422,
+            );
         }
+
+        return SalaryResource::make($result, $unit)
+            ->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 }

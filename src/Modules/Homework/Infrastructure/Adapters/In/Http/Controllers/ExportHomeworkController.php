@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers;
 
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
-use InvalidArgumentException;
 use OmniTools\Modules\Homework\Application\Commands\ExportHomeworkCommand;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportHomework;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\ExportHomeworkRequest;
+use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -47,14 +47,16 @@ final readonly class ExportHomeworkController
                     taskIds: $request->taskIds(),
                 ),
             );
-        } catch (HomeworkExportException|InvalidArgumentException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 422);
-        } catch (ConnectionException|RuntimeException) {
-            return response()->json([
-                'message' => 'Failed to export homework files.',
-            ], 502);
+        } catch (HomeworkExportException|OmniException $exception) {
+            throw $exception;
+        } catch (RuntimeException $exception) {
+            report($exception);
+
+            return ApiExceptionRenderer::error(
+                'Failed to export homework files.',
+                'HOMEWORK_EXPORT_FAILED',
+                502,
+            );
         }
 
         try {

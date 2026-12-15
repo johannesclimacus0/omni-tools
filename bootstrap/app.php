@@ -1,10 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
+use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
+use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -12,21 +20,50 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
         channels: __DIR__.'/../routes/channels.php',
         health: '/up',
-        then: function (): void {
+        then: static function (): void {
             Route::middleware('api')
                 ->prefix(config('app.api_prefix', 'api/v1'))
-                ->group(base_path('/routes/api.php'));
+                ->group(base_path('routes/api.php'));
         },
     )
-    ->withMiddleware(function (Middleware $middleware): void {
+    ->withMiddleware(static function (Middleware $middleware): void {
         $middleware->statefulApi();
     })
-    ->withExceptions(function (Exceptions $exceptions): void {
+    ->withExceptions(static function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
-            function (Request $request): bool {
-                $apiPrefix = trim((string) config('app.api_prefix', 'api/v1'), '/');
+            static function (Request $request): bool {
+                $apiPrefix = trim(
+                    (string) config('app.api_prefix', 'api/v1'), '/',
+                );
 
                 return $request->is($apiPrefix, $apiPrefix.'/*') || $request->expectsJson();
             },
         );
+
+        $exceptions->render(ApiExceptionRenderer::renderOmni(...));
+
+        $exceptions->render(ApiExceptionRenderer::renderConnection(...));
+
+        $exceptions->render(ApiExceptionRenderer::renderInvalidQuery(...));
+
+        $exceptions->render(
+            static function (HomeworkExportException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    $exception->getMessage(),
+                    'HOMEWORK_EXPORT_FAILED',
+                    422,
+                );
+            },
+        );
+
+        $exceptions->dontReport([
+            InvalidQueryException::class,
+            HomeworkExportException::class,
+            OmniAuthenticationException::class,
+            OmniSessionExpiredException::class,
+        ]);
     })->create();

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers;
 
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
-use InvalidArgumentException;
 use OmniTools\Modules\Homework\Application\Commands\ExportNewHomeworksCommand;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\ExportNewHomeworksRequest;
+use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Throwable;
@@ -40,16 +40,16 @@ final readonly class ExportNewHomeworksController
                     submissionIds: $request->submissionIds(),
                 ),
             );
-        } catch (HomeworkExportException|InvalidArgumentException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 422);
-        } catch (ConnectionException|RuntimeException $exception) {
+        } catch (HomeworkExportException|OmniException $exception) {
+            throw $exception;
+        } catch (RuntimeException $exception) {
             report($exception);
 
-            return response()->json([
-                'message' => 'Failed to export new homeworks.',
-            ], 502);
+            return ApiExceptionRenderer::error(
+                'Failed to export new homeworks.',
+                'HOMEWORK_EXPORT_FAILED',
+                502,
+            );
         }
 
         try {

@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use InvalidArgumentException;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Requests\HomeworkRequest;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\HomeworkTaskResource;
 
-class HomeworkController
+final readonly class HomeworkController
 {
     public function __construct(
         private GetHomework $getHomework,
@@ -21,7 +20,7 @@ class HomeworkController
     {
         $sessionId = $request->session()->get('omni.session_id');
 
-        if (! is_string($sessionId)) {
+        if (! is_string($sessionId) || trim($sessionId) === '') {
             return response()->json([
                 'message' => 'Omni connection required.',
             ], 401);
@@ -35,14 +34,10 @@ class HomeworkController
             offset: $request->integer('offset'),
         );
 
-        try {
-            $items = $this->getHomework->execute($query);
-        } catch (InvalidArgumentException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 422);
-        }
+        $items = $this->getHomework->execute($query);
 
-        return HomeworkTaskResource::collection($items)->response();
+        return HomeworkTaskResource::collection($items)
+            ->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 }

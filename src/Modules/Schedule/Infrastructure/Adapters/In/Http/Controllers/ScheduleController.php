@@ -7,7 +7,6 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Controllers
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Config;
-use InvalidArgumentException;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Requests\GetScheduleRequest;
@@ -23,7 +22,7 @@ final readonly class ScheduleController
     {
         $sessionId = $request->session()->get('omni.session_id');
 
-        if (! is_string($sessionId)) {
+        if (! is_string($sessionId) || trim($sessionId) === '') {
             return response()->json([
                 'message' => 'Omni connection required.',
             ], 401);
@@ -43,14 +42,10 @@ final readonly class ScheduleController
             )->startOfDay(),
         );
 
-        try {
-            $items = $this->getSchedule->execute($query);
-        } catch (InvalidArgumentException $exception) {
-            return response()->json([
-                'message' => $exception->getMessage(),
-            ], 422);
-        }
+        $items = $this->getSchedule->execute($query);
 
-        return ScheduleItemResource::collection($items)->response();
+        return ScheduleItemResource::collection($items)
+            ->response()
+            ->header('Cache-Control', 'private, no-store');
     }
 }

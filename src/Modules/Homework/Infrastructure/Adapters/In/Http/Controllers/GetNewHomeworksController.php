@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers;
 
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources\NewHomeworkResource;
-use RuntimeException;
 
 final readonly class GetNewHomeworksController
 {
@@ -21,21 +19,13 @@ final readonly class GetNewHomeworksController
     {
         $sessionId = $request->session()->get('omni.session_id');
 
-        if (! is_string($sessionId) || $sessionId === '') {
+        if (! is_string($sessionId) || trim($sessionId) === '') {
             return response()->json([
                 'message' => 'Omni connection required.',
             ], 401);
         }
 
-        try {
-            $homeworks = $this->getNewHomeworks->execute(
-                $sessionId,
-            );
-        } catch (ConnectionException|RuntimeException) {
-            return response()->json([
-                'message' => 'Failed to retrieve new homeworks.',
-            ], 502);
-        }
+        $homeworks = $this->getNewHomeworks->execute($sessionId);
 
         return NewHomeworkResource::collection($homeworks)
             ->response()
