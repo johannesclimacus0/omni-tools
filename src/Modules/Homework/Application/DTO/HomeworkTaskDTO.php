@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
+use DateTimeImmutable;
+
 final readonly class HomeworkTaskDTO
 {
     /** @param list<HomeworkSubmissionDTO> $submissions */
@@ -11,7 +13,7 @@ final readonly class HomeworkTaskDTO
         public int $id,
         public int $groupId,
         public string $title,
-        public string $date,
+        public DateTimeImmutable $date,
         public ?string $comment,
         public ?string $fileUrl,
         public bool $overdue,

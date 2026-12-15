@@ -18,8 +18,8 @@ final class ReportResource extends JsonResource
 
         return [
             'teacherId' => $report->teacherId,
-            'startsAt' => $report->startsAt,
-            'endsAt' => $report->endsAt,
+            'startsAt' => $report->startsAt->format('Y-m-d'),
+            'endsAt' => $report->endsAt->format('Y-m-d'),
             'dayCount' => $report->dayCount,
             'totalPairs' => $report->totalPairs,
             'totalHours' => $report->totalHours,

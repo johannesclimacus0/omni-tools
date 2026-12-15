@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni;
 
-use DateTimeImmutable;
+use Carbon\CarbonImmutable;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
@@ -29,7 +29,7 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
     {
         $session = $this->sessionStore->get($query->sessionId);
 
-        $now = new DateTimeImmutable('now', $query->from->getTimezone());
+        $now = CarbonImmutable::now($query->from->getTimezone());
 
         $weeks = $this->weekOffsetCalculator->calculate($query->from, $query->to, $now);
 
@@ -76,10 +76,10 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
      */
     private function filterByDate(array $items, ScheduleQuery $query): array
     {
-        $from = $query->from->format('Y-m-d');
-        $to = $query->to->format('Y-m-d');
-
-        return array_values(array_filter($items, static fn (ScheduleItemDTO $item): bool => $item->date >= $from && $item->date <= $to,
+        return array_values(array_filter(
+            $items,
+            static fn (ScheduleItemDTO $item): bool => $item->date >= $query->from
+                && $item->date <= $query->to,
         ));
     }
 }

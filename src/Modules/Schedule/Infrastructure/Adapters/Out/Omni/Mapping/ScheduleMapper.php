@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use RuntimeException;
 
@@ -57,7 +59,7 @@ final class ScheduleMapper
         return new ScheduleItemDTO(
             lessonNumber: $lessonNumber,
             weekday: $weekday,
-            date: $this->string($dates[$weekday] ?? null),
+            date: $this->date($dates[$weekday] ?? null),
             groups: $this->mapGroups($groups),
             classroom: $this->string($lesson['num_rooms'] ?? null),
             subject: $this->string($lesson['name_spec'] ?? null),
@@ -98,5 +100,26 @@ final class ScheduleMapper
         }
 
         return $value;
+    }
+
+    private function date(mixed $value): DateTimeImmutable
+    {
+        $value = $this->string($value);
+
+        if (preg_match('/\A\d{4}-\d{2}-\d{2}\z/', $value) !== 1) {
+            throw new RuntimeException('Invalid schedule date.');
+        }
+
+        $date = DateTimeImmutable::createFromFormat(
+            '!Y-m-d',
+            $value,
+            new DateTimeZone('Asia/Vladivostok'),
+        );
+
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new RuntimeException('Invalid schedule date.');
+        }
+
+        return $date;
     }
 }

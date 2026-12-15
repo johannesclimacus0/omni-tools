@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
+use DateTimeImmutable;
+
 final readonly class HomeworkExportItemDTO
 {
     public function __construct(
@@ -11,7 +13,7 @@ final readonly class HomeworkExportItemDTO
         public int $subjectId,
         public string $subjectName,
         public string $title,
-        public string $issuedAt,
+        public DateTimeImmutable $issuedAt,
         public HomeworkSubmissionDTO $submission,
     ) {}
 }

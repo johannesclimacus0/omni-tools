@@ -18,8 +18,8 @@ final class GenerateHomeworkAnswerAction
             $submission->groupName,
             $item->subjectName,
             $item->title,
-            $item->issuedAt,
-            $submission->submittedAt ?? 'Не указана',
+            $item->issuedAt->format('d.m.Y'),
+            $submission->submittedAt?->format('d.m.Y H:i:s') ?? 'Не указана',
             $submission->hasText()
                 ? $submission->answerText
                 : 'Текстовый ответ отсутствует.',

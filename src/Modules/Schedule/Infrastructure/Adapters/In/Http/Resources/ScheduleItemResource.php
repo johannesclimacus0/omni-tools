@@ -19,7 +19,7 @@ final class ScheduleItemResource extends JsonResource
         return [
             'lessonNumber' => $item->lessonNumber,
             'weekday' => $item->weekday,
-            'date' => $item->date,
+            'date' => $item->date->format('Y-m-d'),
             'groups' => $item->groups,
             'classroom' => $item->classroom,
             'subject' => $item->subject,

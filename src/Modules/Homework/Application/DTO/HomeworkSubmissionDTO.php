@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\DTO;
 
+use DateTimeImmutable;
+
 final readonly class HomeworkSubmissionDTO
 {
     public function __construct(
@@ -15,7 +17,7 @@ final readonly class HomeworkSubmissionDTO
         public ?string $answerText,
         public ?string $comment,
         public ?string $fileUrl,
-        public ?string $submittedAt,
+        public ?DateTimeImmutable $submittedAt,
     ) {}
 
     public function hasFile(): bool

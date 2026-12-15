@@ -20,7 +20,7 @@ final class HomeworkTaskResource extends JsonResource
             'id' => $task->id,
             'groupId' => $task->groupId,
             'title' => $task->title,
-            'date' => $task->date,
+            'date' => $task->date->format('Y-m-d'),
             'comment' => $task->comment,
             'fileUrl' => $task->fileUrl,
             'overdue' => $task->overdue,

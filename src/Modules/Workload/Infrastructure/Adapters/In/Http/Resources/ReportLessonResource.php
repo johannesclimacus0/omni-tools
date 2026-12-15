@@ -19,7 +19,7 @@ final class ReportLessonResource extends JsonResource
         return [
             'scheduleId' => $lesson->scheduleId,
             'lessonNumber' => $lesson->lessonNumber,
-            'date' => $lesson->date,
+            'date' => $lesson->date->format('Y-m-d'),
             'groupId' => $lesson->groupId,
             'groupNames' => $lesson->groupNames,
             'disciplineId' => $lesson->disciplineId,

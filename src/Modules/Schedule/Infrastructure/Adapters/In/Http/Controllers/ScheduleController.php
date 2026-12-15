@@ -4,8 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Controllers;
 
-use DateTimeImmutable;
-use DateTimeZone;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
@@ -29,18 +28,18 @@ final readonly class ScheduleController
             ], 401);
         }
 
-        $timezone = new DateTimeZone('Asia/Vladivostok');
+        $timezone = 'Asia/Vladivostok';
 
         $query = new ScheduleQuery(
             sessionId: $sessionId,
-            from: new DateTimeImmutable(
+            from: CarbonImmutable::parse(
                 $request->string('from')->toString(),
                 $timezone,
-            ),
-            to: new DateTimeImmutable(
+            )->startOfDay(),
+            to: CarbonImmutable::parse(
                 $request->string('to')->toString(),
                 $timezone,
-            ),
+            )->startOfDay(),
         );
 
         try {

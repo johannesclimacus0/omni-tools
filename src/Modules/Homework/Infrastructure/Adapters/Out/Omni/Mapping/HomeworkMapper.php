@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping;
 
+use DateTimeImmutable;
+use DateTimeZone;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmissionDTO;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
@@ -79,7 +81,7 @@ class HomeworkMapper
             answerText: $this->nullableString($submission['answer_text'] ?? null),
             comment: $this->nullableString($submission['coment'] ?? null),
             fileUrl: $this->nullableString($submission['download_url_stud'] ?? null),
-            submittedAt: $this->nullableString($submission['time'] ?? null),
+            submittedAt: $this->nullableDateTime($submission['time'] ?? null),
         );
     }
 
@@ -93,7 +95,7 @@ class HomeworkMapper
             id: $this->integer($task['id_domzad'] ?? null),
             groupId: $this->integer($task['id_tgroups'] ?? null),
             title: $this->string($task['dz_theme'] ?? null),
-            date: $this->string($task['date'] ?? null),
+            date: $this->date($task['date'] ?? null),
             comment: $this->nullableString($task['comment'] ?? null),
             fileUrl: $this->nullableString($task['download_url'] ?? null),
             overdue: $this->boolean($task['overdue'] ?? null),
@@ -109,7 +111,7 @@ class HomeworkMapper
             subjectId: $this->integer($homework['id_spec'] ?? null),
             subjectName: $this->string($homework['name_spec'] ?? null),
             title: $this->string($homework['theme'] ?? null),
-            issuedAt: $this->string($homework['teach_date'] ?? null),
+            issuedAt: $this->date($homework['teach_date'] ?? null),
             submission: new HomeworkSubmissionDTO(
                 id: $this->integer($homework['id'] ?? null),
                 studentId: $this->integer($homework['id_stud'] ?? null),
@@ -119,7 +121,7 @@ class HomeworkMapper
                 answerText: $this->nullableString($homework['answer_text'] ?? null),
                 comment: $this->nullableString($homework['coment'] ?? null),
                 fileUrl: $this->nullableString($homework['download_url_stud'] ?? null),
-                submittedAt: $this->nullableString($homework['stud_date'] ?? null),
+                submittedAt: $this->nullableDateTime($homework['stud_date'] ?? null),
             ),
         );
     }
@@ -165,5 +167,35 @@ class HomeworkMapper
             false, '0', 0 => false,
             default => throw new RuntimeException('Invalid boolean value.'),
         };
+    }
+
+    private function date(
+        mixed $value,
+        string $format = 'Y-m-d',
+    ): DateTimeImmutable {
+        $value = $this->string($value);
+
+        if (str_contains($value, "\0")) {
+            throw new RuntimeException('Invalid homework date.');
+        }
+
+        $date = DateTimeImmutable::createFromFormat(
+            '!'.$format,
+            $value,
+            new DateTimeZone('Asia/Vladivostok'),
+        );
+
+        if ($date === false || $date->format($format) !== $value) {
+            throw new RuntimeException('Invalid homework date.');
+        }
+
+        return $date;
+    }
+
+    private function nullableDateTime(mixed $value): ?DateTimeImmutable
+    {
+        return $value === null
+            ? null
+            : $this->date($value, 'Y-m-d H:i:s');
     }
 }
