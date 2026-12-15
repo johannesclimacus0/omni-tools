@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http;
+namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers;
 
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;

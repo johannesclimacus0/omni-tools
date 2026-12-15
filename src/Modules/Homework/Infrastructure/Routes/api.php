@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
-use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\ExportHomeworkController;
-use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\ExportNewHomeworksController;
-use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\GetNewHomeworksController;
-use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\HomeworkController;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers\ExportHomeworkController;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers\ExportNewHomeworksController;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers\GetNewHomeworksController;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers\HomeworkController;
 
 Route::get('/', HomeworkController::class);
 

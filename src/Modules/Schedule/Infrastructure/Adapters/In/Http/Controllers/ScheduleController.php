@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http;
+namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Controllers;
 
 use DateTimeImmutable;
 use DateTimeZone;

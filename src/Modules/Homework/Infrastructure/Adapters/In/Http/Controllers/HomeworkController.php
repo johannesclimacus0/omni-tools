@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http;
+namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use InvalidArgumentException;
