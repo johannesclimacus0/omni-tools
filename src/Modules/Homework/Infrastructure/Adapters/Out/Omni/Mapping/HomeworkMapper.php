@@ -10,7 +10,7 @@ use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Shared\Infrastructure\Mapping\DateMapper;
 use OmniTools\Shared\Infrastructure\Mapping\ValueMapper;
 
-class HomeworkMapper
+final class HomeworkMapper
 {
     /** @return list<HomeworkTaskDTO> */
     public function mapHomeworks(mixed $data): array

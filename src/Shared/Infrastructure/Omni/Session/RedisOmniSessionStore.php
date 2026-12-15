@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace OmniTools\Shared\Infrastructure\Omni\Session;
 
 use GuzzleHttp\Cookie\CookieJar;
+use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
-use RuntimeException;
+use JsonException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
 
 final class RedisOmniSessionStore
 {
@@ -27,7 +30,7 @@ final class RedisOmniSessionStore
         );
 
         if (! $stored) {
-            throw new RuntimeException('Failed to store Omni session.');
+            throw new OmniSessionStorageException('Failed to store Omni session.');
         }
 
         return $sessionId;
@@ -35,20 +38,29 @@ final class RedisOmniSessionStore
 
     public function get(string $sessionId): OmniSession
     {
-        $stored = Cache::store('redis')->get(
-            'omni:session:'.$sessionId,
-        );
+        $stored = Cache::store('redis')->get('omni:session:'.$sessionId);
 
-        if (! is_string($stored)) {
-            throw new RuntimeException('Omni session expired.');
+        if ($stored === null) {
+            throw new OmniSessionExpiredException('Omni session expired.');
         }
 
-        $session = json_decode(
-            Crypt::decryptString($stored),
-            true,
-            512,
-            JSON_THROW_ON_ERROR,
-        );
+        if (! is_string($stored)) {
+            throw new OmniSessionStorageException('Invalid stored Omni session.');
+        }
+
+        try {
+            $session = json_decode(
+                Crypt::decryptString($stored),
+                true,
+                512,
+                JSON_THROW_ON_ERROR,
+            );
+        } catch (DecryptException|JsonException $exception) {
+            throw new OmniSessionStorageException(
+                'Failed to decode Omni session.',
+                previous: $exception,
+            );
+        }
 
         if (
             ! is_array($session)
@@ -56,7 +68,7 @@ final class RedisOmniSessionStore
             || ! is_string($session['csrf'] ?? null)
             || ! is_string($session['idLocalHash'] ?? null)
         ) {
-            throw new RuntimeException('Invalid Omni session.');
+            throw new OmniSessionStorageException('Invalid Omni session.');
         }
 
         return new OmniSession(

@@ -10,10 +10,12 @@ use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Calendar\WeekOffsetCalculator;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping\ScheduleMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
 {
@@ -62,12 +64,20 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
             ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException(
-                'Failed to retrieve Omni schedule.',
+            throw new OmniRequestException(
+                operation: 'POST /schedule/get-schedule',
+                status: $response->status(),
             );
         }
 
-        return $this->mapper->map($response->json());
+        try {
+            return $this->mapper->map($response->json());
+        } catch (MappingException $exception) {
+            throw new OmniInvalidResponseException(
+                'Invalid Omni schedule response.',
+                previous: $exception,
+            );
+        }
     }
 
     /**

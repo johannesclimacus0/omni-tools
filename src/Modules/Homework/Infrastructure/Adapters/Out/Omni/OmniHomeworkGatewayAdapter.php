@@ -8,9 +8,11 @@ use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
 {
@@ -46,10 +48,20 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
             ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException('Failed to retrieve Omni homeworks.');
+            throw new OmniRequestException(
+                operation: 'POST /homework/get-homeworks',
+                status: $response->status(),
+            );
         }
 
-        return $this->mapper->mapHomeworks($response->json());
+        try {
+            return $this->mapper->mapHomeworks($response->json());
+        } catch (MappingException $exception) {
+            throw new OmniInvalidResponseException(
+                'Invalid Omni homeworks response.',
+                previous: $exception,
+            );
+        }
     }
 
     public function getNewHomeworks(string $sessionId): array
@@ -67,11 +79,19 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
             ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException(
-                'Failed to retrieve new Omni homeworks.',
+            throw new OmniRequestException(
+                operation: 'POST /homework/get-new-homeworks',
+                status: $response->status(),
             );
         }
 
-        return $this->mapper->mapNewHomeworks($response->json());
+        try {
+            return $this->mapper->mapNewHomeworks($response->json());
+        } catch (MappingException $exception) {
+            throw new OmniInvalidResponseException(
+                'Invalid Omni new homeworks response.',
+                previous: $exception,
+            );
+        }
     }
 }

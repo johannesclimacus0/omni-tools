@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Shared\Infrastructure\Mapping;
 
-use RuntimeException;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
 
 final class ValueMapper
 {
@@ -13,13 +13,13 @@ final class ValueMapper
     public static function asInt(mixed $value): int
     {
         if (! is_int($value) && ! is_string($value)) {
-            throw new RuntimeException('Invalid integer value.');
+            throw new MappingException('Invalid integer value.');
         }
 
         $result = filter_var($value, FILTER_VALIDATE_INT);
 
         if (! is_int($result)) {
-            throw new RuntimeException('Invalid integer value.');
+            throw new MappingException('Invalid integer value.');
         }
 
         return $result;
@@ -30,7 +30,7 @@ final class ValueMapper
         $result = self::asInt($value);
 
         if ($result < 0) {
-            throw new RuntimeException('Invalid non-negative integer value.');
+            throw new MappingException('Invalid non-negative integer value.');
         }
 
         return $result;
@@ -44,7 +44,7 @@ final class ValueMapper
     public static function asString(mixed $value): string
     {
         if (! is_string($value)) {
-            throw new RuntimeException('Invalid string value.');
+            throw new MappingException('Invalid string value.');
         }
 
         return $value;
@@ -55,7 +55,7 @@ final class ValueMapper
         $result = self::asString($value);
 
         if (trim($result) === '') {
-            throw new RuntimeException('Invalid non-blank string value.');
+            throw new MappingException('Invalid non-blank string value.');
         }
 
         return $result;
@@ -80,7 +80,7 @@ final class ValueMapper
         return match ($value) {
             true, '1', 1 => true,
             false, '0', 0 => false,
-            default => throw new RuntimeException('Invalid boolean value.'),
+            default => throw new MappingException('Invalid boolean value.'),
         };
     }
 
@@ -88,7 +88,7 @@ final class ValueMapper
     public static function asArray(mixed $value): array
     {
         if (! is_array($value)) {
-            throw new RuntimeException('Invalid array value.');
+            throw new MappingException('Invalid array value.');
         }
 
         return $value;

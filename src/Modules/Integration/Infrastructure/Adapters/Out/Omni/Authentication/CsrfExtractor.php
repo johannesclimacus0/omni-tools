@@ -6,7 +6,7 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authent
 
 use DOMDocument;
 use DOMXPath;
-use RuntimeException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 
 final class CsrfExtractor
 {
@@ -18,7 +18,7 @@ final class CsrfExtractor
 
         try {
             if ($html === '' || ! $document->loadHTML($html, LIBXML_NONET)) {
-                throw new RuntimeException('Invalid HTML.');
+                throw new OmniInvalidResponseException('Invalid HTML.');
             }
 
             $token = new DOMXPath($document)->evaluate(
@@ -26,7 +26,7 @@ final class CsrfExtractor
             );
 
             if (! is_string($token) || $token === '') {
-                throw new RuntimeException('CSRF token not found.');
+                throw new OmniInvalidResponseException('CSRF token not found.');
             }
 
             return $token;

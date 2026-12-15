@@ -7,7 +7,7 @@ namespace OmniTools\Shared\Infrastructure\Mapping;
 use DateTimeImmutable;
 use DateTimeZone;
 use Illuminate\Support\Facades\Config;
-use RuntimeException;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
 
 final class DateMapper
 {
@@ -35,7 +35,7 @@ final class DateMapper
         $value = ValueMapper::asString($value);
 
         if (str_contains($value, "\0")) {
-            throw new RuntimeException('Invalid date value.');
+            throw new MappingException('Invalid date value.');
         }
 
         $date = DateTimeImmutable::createFromFormat(
@@ -45,7 +45,7 @@ final class DateMapper
         );
 
         if ($date === false || $date->format($format) !== $value) {
-            throw new RuntimeException('Invalid date value.');
+            throw new MappingException('Invalid date value.');
         }
 
         return $date;

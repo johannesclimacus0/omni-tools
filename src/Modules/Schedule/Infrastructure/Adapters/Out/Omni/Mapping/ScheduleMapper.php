@@ -6,8 +6,8 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use OmniTools\Shared\Infrastructure\Mapping\DateMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
 use OmniTools\Shared\Infrastructure\Mapping\ValueMapper;
-use RuntimeException;
 
 final class ScheduleMapper
 {
@@ -43,7 +43,7 @@ final class ScheduleMapper
         $lessonNumber = ValueMapper::asNonNegativeInt($lesson['lenta'] ?? null);
 
         if ($weekday < 1 || $weekday > 7) {
-            throw new RuntimeException('Invalid schedule weekday.');
+            throw new MappingException('Invalid schedule weekday.');
         }
 
         $groups = ValueMapper::asString($lesson['groups'] ?? null);

@@ -10,10 +10,12 @@ use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 final readonly class OmniGatewayAdapter implements OmniGateway
 {
@@ -58,9 +60,19 @@ final readonly class OmniGatewayAdapter implements OmniGateway
             ->post('/profile/get-profile');
 
         if (! $response->successful()) {
-            throw new RuntimeException('Failed to retrieve profile.');
+            throw new OmniRequestException(
+                operation: 'POST /profile/get-profile',
+                status: $response->status(),
+            );
         }
 
-        return $this->profileMapper->map($response->json('teach_info'));
+        try {
+            return $this->profileMapper->map($response->json('teach_info'));
+        } catch (MappingException $exception) {
+            throw new OmniInvalidResponseException(
+                'Invalid Omni profile response.',
+                previous: $exception,
+            );
+        }
     }
 }

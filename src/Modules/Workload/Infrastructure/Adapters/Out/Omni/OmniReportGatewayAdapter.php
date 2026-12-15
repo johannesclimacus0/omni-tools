@@ -8,9 +8,11 @@ use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 class OmniReportGatewayAdapter implements ReportGateway
 {
@@ -39,9 +41,19 @@ class OmniReportGatewayAdapter implements ReportGateway
             ]);
 
         if (! $response->successful()) {
-            throw new RuntimeException('Failed to retrieve Omni report.');
+            throw new OmniRequestException(
+                operation: 'POST /report/get-report',
+                status: $response->status(),
+            );
         }
 
-        return $this->reportMapper->map($response->json());
+        try {
+            return $this->reportMapper->map($response->json());
+        } catch (MappingException $exception) {
+            throw new OmniInvalidResponseException(
+                'Invalid Omni report response.',
+                previous: $exception,
+            );
+        }
     }
 }

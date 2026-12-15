@@ -6,9 +6,11 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authent
 
 use GuzzleHttp\Cookie\CookieJar;
 use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
-use RuntimeException;
 
 final readonly class OmniAuthenticator
 {
@@ -25,7 +27,10 @@ final readonly class OmniAuthenticator
             ->get('/login/index');
 
         if (! $loginPage->successful()) {
-            throw new RuntimeException('Failed to load login page.');
+            throw new OmniRequestException(
+                operation: 'GET /login/index',
+                status: $loginPage->status(),
+            );
         }
 
         $csrf = $this->csrfExtractor->extract($loginPage->body());
@@ -41,20 +46,37 @@ final readonly class OmniAuthenticator
                 ],
             ]);
 
-        if (! $login->successful() || $login->json('success') !== true) {
-            throw new RuntimeException('Omni authentication failed.');
+        if (! $login->successful()) {
+            throw new OmniRequestException(
+                operation: 'POST /auth/login',
+                status: $login->status(),
+            );
+        }
+
+        $success = $login->json('success');
+
+        if ($success === false) {
+            throw new OmniAuthenticationException('Omni authentication failed.');
+        }
+
+        if ($success !== true) {
+            throw new OmniInvalidResponseException('Invalid Omni authentication response.');
         }
 
         $idLocalHash = $login->json('IdLocalHash');
 
         if (! is_string($idLocalHash) || $idLocalHash === '') {
-            throw new RuntimeException('IdLocalHash is missing.');
+            throw new OmniInvalidResponseException('IdLocalHash is missing.');
         }
 
-        $dashboard = $this->httpClient->create($cookies)->get('/');
+        $dashboard = $this->httpClient->create($cookies)
+            ->get('/');
 
         if (! $dashboard->successful()) {
-            throw new RuntimeException('Failed to load dashboard.');
+            throw new OmniRequestException(
+                operation: 'GET /',
+                status: $dashboard->status(),
+            );
         }
 
         return new OmniSession(
