@@ -12,6 +12,7 @@ use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\ConnectOmniCon
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\DisconnectOmniController;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\GetOmniProfileController;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\ScheduleController;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\CalculateSalaryController;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\ReportController;
 
 Route::middleware('auth:sanctum')->group(function (): void {
@@ -47,7 +48,9 @@ Route::get('/omni/homeworks/new', GetNewHomeworksController::class);
 
 Route::post('/omni/homeworks/new/export', ExportNewHomeworksController::class);
 
-Route::get('omni/workload', ReportController::class)->name('workload.index');
+Route::get('/omni/workload', ReportController::class)->name('workload.index');
+
+Route::post('/omni/workload/salary', CalculateSalaryController::class);
 
 if (app()->isLocal()) {
     require __DIR__.'/debug.php';
