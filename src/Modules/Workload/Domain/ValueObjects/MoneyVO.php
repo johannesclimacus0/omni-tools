@@ -5,14 +5,14 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Domain\ValueObjects;
 
 use InvalidArgumentException;
-use OmniTools\Modules\Workload\Domain\Enums\Currency;
+use OmniTools\Modules\Workload\Domain\Enums\CurrencyEnum;
 use OmniTools\Shared\Support\Math\IntegerMath;
 
 final readonly class Money
 {
     public function __construct(
-        public int $cents,
-        public Currency $currency,
+        public int          $cents,
+        public CurrencyEnum $currency,
     ) {}
 
     public function add(self $other): self

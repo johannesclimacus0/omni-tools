@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Domain\ValueObjects;
 
 use InvalidArgumentException;
-use OmniTools\Modules\Workload\Domain\Enums\PaymentUnit;
+use OmniTools\Modules\Workload\Domain\Enums\PaymentUnitEnum;
 use OmniTools\Shared\Support\Math\IntegerMath;
 
 final readonly class PaymentRate
@@ -69,12 +69,12 @@ final readonly class PaymentRate
         return $this->amount->isZero();
     }
 
-    public static function fromUnit(Money $amount, PaymentUnit $unit): self
+    public static function fromUnit(Money $amount, PaymentUnitEnum $unit): self
     {
         return match ($unit) {
-            PaymentUnit::AcademicHour => self::perAcademicHour($amount),
-            PaymentUnit::Pair => self::perPair($amount),
-            PaymentUnit::Hour => self::perHour($amount),
+            PaymentUnitEnum::AcademicHour => self::perAcademicHour($amount),
+            PaymentUnitEnum::Pair => self::perPair($amount),
+            PaymentUnitEnum::Hour => self::perHour($amount),
         };
     }
 }
