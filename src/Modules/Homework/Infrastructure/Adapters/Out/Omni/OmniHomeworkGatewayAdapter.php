@@ -5,13 +5,12 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni;
 
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
+use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
-use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
 final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
@@ -27,14 +26,12 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
     {
         $session = $this->sessionStore->get($query->sessionId);
 
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/homework/get-homeworks', [
+        $endpoint = '/homework/get-homeworks';
+
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+            data: [
                 'id_tgroups' => (string) $query->groupId,
                 'id_spec' => (string) $query->subjectId,
                 'source' => '1',
@@ -45,53 +42,33 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
                 'month' => '',
                 'year' => '',
                 'transferred' => false,
-            ]);
+            ],
+        );
 
-        if (! $response->successful()) {
-            throw new OmniRequestException(
-                operation: 'POST /homework/get-homeworks',
-                status: $response->status(),
-            );
-        }
-
-        try {
-            return $this->mapper->mapHomeworks($response->json());
-        } catch (MappingException $exception) {
-            throw new OmniInvalidResponseException(
-                'Invalid Omni homeworks response.',
-                previous: $exception,
-            );
-        }
+        return OmniResponseMapper::map(
+            $data,
+            $this->mapper->mapHomeworks(...),
+            $endpoint,
+        );
     }
 
+    /** @return list<NewHomeworkDTO> */
     public function getNewHomeworks(string $sessionId): array
     {
         $session = $this->sessionStore->get($sessionId);
 
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-            ])
-            ->send('POST', '/homework/get-new-homeworks', [
-                'body' => '',
-            ]);
+        $endpoint = '/homework/get-new-homeworks';
 
-        if (! $response->successful()) {
-            throw new OmniRequestException(
-                operation: 'POST /homework/get-new-homeworks',
-                status: $response->status(),
-            );
-        }
+        $data = $this->httpClient->postEmpty(
+            session: $session,
+            endpoint: $endpoint,
+            withCsrf: false,
+        );
 
-        try {
-            return $this->mapper->mapNewHomeworks($response->json());
-        } catch (MappingException $exception) {
-            throw new OmniInvalidResponseException(
-                'Invalid Omni new homeworks response.',
-                previous: $exception,
-            );
-        }
+        return OmniResponseMapper::map(
+            $data,
+            $this->mapper->mapNewHomeworks(...),
+            $endpoint,
+        );
     }
 }

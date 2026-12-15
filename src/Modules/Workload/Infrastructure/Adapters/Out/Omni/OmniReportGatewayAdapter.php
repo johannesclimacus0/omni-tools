@@ -8,13 +8,11 @@ use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
-use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
-class OmniReportGatewayAdapter implements ReportGateway
+final readonly class OmniReportGatewayAdapter implements ReportGateway
 {
     public function __construct(
         private OmniHttpClient $httpClient,
@@ -26,34 +24,23 @@ class OmniReportGatewayAdapter implements ReportGateway
     {
         $session = $this->sessionStore->get($query->sessionId);
 
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/report/get-report', [
+        $endpoint = '/report/get-report';
+
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+            data: [
                 'month' => (string) $query->month,
                 'year' => (string) $query->year,
                 'activityTypeId' => null,
                 'entityId' => null,
-            ]);
+            ],
+        );
 
-        if (! $response->successful()) {
-            throw new OmniRequestException(
-                operation: 'POST /report/get-report',
-                status: $response->status(),
-            );
-        }
-
-        try {
-            return $this->reportMapper->map($response->json());
-        } catch (MappingException $exception) {
-            throw new OmniInvalidResponseException(
-                'Invalid Omni report response.',
-                previous: $exception,
-            );
-        }
+        return OmniResponseMapper::map(
+            $data,
+            $this->reportMapper->map(...),
+            $endpoint,
+        );
     }
 }

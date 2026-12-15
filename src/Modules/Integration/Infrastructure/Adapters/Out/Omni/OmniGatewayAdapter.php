@@ -10,10 +10,8 @@ use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
-use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
@@ -51,28 +49,17 @@ final readonly class OmniGatewayAdapter implements OmniGateway
 
     private function fetchProfile(OmniSession $session): TeacherProfileDTO
     {
-        $response = $this->httpClient->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/profile/get-profile');
+        $endpoint = '/profile/get-profile';
 
-        if (! $response->successful()) {
-            throw new OmniRequestException(
-                operation: 'POST /profile/get-profile',
-                status: $response->status(),
-            );
-        }
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+        );
 
-        try {
-            return $this->profileMapper->map($response->json('teach_info'));
-        } catch (MappingException $exception) {
-            throw new OmniInvalidResponseException(
-                'Invalid Omni profile response.',
-                previous: $exception,
-            );
-        }
+        return OmniResponseMapper::map(
+            $data['teach_info'] ?? null,
+            $this->profileMapper->map(...),
+            $endpoint,
+        );
     }
 }

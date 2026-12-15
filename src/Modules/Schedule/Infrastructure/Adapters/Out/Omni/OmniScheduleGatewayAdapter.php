@@ -10,10 +10,8 @@ use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Calendar\WeekOffsetCalculator;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping\ScheduleMapper;
-use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
@@ -52,32 +50,19 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
     /** @return list<ScheduleItemDTO> */
     private function fetchWeek(OmniSession $session, int $week): array
     {
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/schedule/get-schedule', [
-                'week' => $week,
-            ]);
+        $endpoint = '/schedule/get-schedule';
 
-        if (! $response->successful()) {
-            throw new OmniRequestException(
-                operation: 'POST /schedule/get-schedule',
-                status: $response->status(),
-            );
-        }
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+            data: ['week' => $week],
+        );
 
-        try {
-            return $this->mapper->map($response->json());
-        } catch (MappingException $exception) {
-            throw new OmniInvalidResponseException(
-                'Invalid Omni schedule response.',
-                previous: $exception,
-            );
-        }
+        return OmniResponseMapper::map(
+            $data,
+            $this->mapper->map(...),
+            $endpoint,
+        );
     }
 
     /**

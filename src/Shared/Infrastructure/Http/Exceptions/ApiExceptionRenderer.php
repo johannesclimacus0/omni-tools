@@ -47,6 +47,12 @@ final class ApiExceptionRenderer
                 502,
             ),
 
+            $exception instanceof OmniRequestException && $exception->status === null => self::error(
+                'Omni service is unavailable.',
+                'OMNI_UNAVAILABLE',
+                503,
+            ),
+
             $exception instanceof OmniRequestException => self::error(
                 'Omni request failed.',
                 'OMNI_REQUEST_FAILED',
