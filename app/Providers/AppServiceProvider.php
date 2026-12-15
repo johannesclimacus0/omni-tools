@@ -51,28 +51,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->bind(OmniGateway::class, OmniGatewayAdapter::class);
-        $this->app->bind(ConnectOmni::class, ConnectOmniHandler::class);
-        $this->app->bind(GetOmniProfile::class, GetOmniProfileHandler::class);
-        $this->app->bind(DisconnectOmni::class, DisconnectOmniHandler::class);
-
-        $this->app->bind(ScheduleGateway::class, OmniScheduleGatewayAdapter::class);
-        $this->app->bind(GetSchedule::class, GetScheduleHandler::class);
-
-        $this->app->bind(GetHomework::class, GetHomeworkHandler::class);
-        $this->app->bind(HomeworkGateway::class, OmniHomeworkGatewayAdapter::class);
-        $this->app->bind(FileDownloader::class, OmniFileDownloader::class);
-        $this->app->bind(ExportHomework::class, ExportHomeworkHandler::class);
-        $this->app->bind(ArchiveBuilder::class, ZipArchiveBuilder::class);
-        $this->app->bind(TemporaryFileCleaner::class, LocalTemporaryFileCleaner::class);
-        $this->app->bind(GetNewHomeworks::class, GetNewHomeworksHandler::class);
-        $this->app->bind(ExportNewHomeworks::class, ExportNewHomeworksHandler::class);
-        $this->app->bind(TemporaryFileWriter::class, LocalTemporaryFileWriter::class);
-
-        $this->app->bind(ReportGateway::class, OmniReportGatewayAdapter::class);
-        $this->app->bind(GetReport::class, GetReportHandler::class);
-        $this->app->bind(CalculateSalary::class, CalculateSalaryHandler::class);
-
+        //
     }
 
     /**
