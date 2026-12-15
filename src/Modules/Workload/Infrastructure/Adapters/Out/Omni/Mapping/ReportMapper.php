@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Support\Facades\Config;
 use OmniTools\Modules\Workload\Application\DTO\ReportDisciplineDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
@@ -144,7 +145,7 @@ final class ReportMapper
         $date = DateTimeImmutable::createFromFormat(
             '!Y-m-d',
             $value,
-            new DateTimeZone('Asia/Vladivostok'),
+            new DateTimeZone(Config::string('omni.timezone')),
         );
 
         if ($date === false || $date->format('Y-m-d') !== $value) {

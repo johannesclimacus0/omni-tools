@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Support\Facades\Config;
 use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use RuntimeException;
 
@@ -113,7 +114,7 @@ final class ScheduleMapper
         $date = DateTimeImmutable::createFromFormat(
             '!Y-m-d',
             $value,
-            new DateTimeZone('Asia/Vladivostok'),
+            new DateTimeZone(Config::string('omni.timezone')),
         );
 
         if ($date === false || $date->format('Y-m-d') !== $value) {

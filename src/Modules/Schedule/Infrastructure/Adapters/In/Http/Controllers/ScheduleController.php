@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Controllers
 
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Config;
 use InvalidArgumentException;
 use OmniTools\Modules\Schedule\Application\Ports\In\GetSchedule;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
@@ -28,7 +29,7 @@ final readonly class ScheduleController
             ], 401);
         }
 
-        $timezone = 'Asia/Vladivostok';
+        $timezone = Config::string('omni.timezone');
 
         $query = new ScheduleQuery(
             sessionId: $sessionId,

@@ -7,6 +7,7 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Config;
 use InvalidArgumentException;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
@@ -30,7 +31,7 @@ class ReportController
             ], 401);
         }
 
-        $now = CarbonImmutable::now('Asia/Vladivostok');
+        $now = CarbonImmutable::now(Config::string('omni.timezone'));
 
         $query = new ReportQuery(
             sessionId: $sessionId,

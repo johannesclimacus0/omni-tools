@@ -6,6 +6,7 @@ namespace OmniTools\Shared\Infrastructure\Omni\Session;
 
 use GuzzleHttp\Cookie\CookieJar;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Crypt;
 use RuntimeException;
 
@@ -22,7 +23,7 @@ final class RedisOmniSessionStore
                 'csrf' => $session->csrf,
                 'idLocalHash' => $session->idLocalHash,
             ], JSON_THROW_ON_ERROR)),
-            now()->addMinutes(30),
+            now()->addSeconds(Config::integer('omni.session_ttl')),
         );
 
         if (! $stored) {

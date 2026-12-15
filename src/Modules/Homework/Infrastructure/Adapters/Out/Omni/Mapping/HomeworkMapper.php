@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Support\Facades\Config;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkSubmissionDTO;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
@@ -182,7 +183,7 @@ class HomeworkMapper
         $date = DateTimeImmutable::createFromFormat(
             '!'.$format,
             $value,
-            new DateTimeZone('Asia/Vladivostok'),
+            new DateTimeZone(Config::string('omni.timezone')),
         );
 
         if ($date === false || $date->format($format) !== $value) {
