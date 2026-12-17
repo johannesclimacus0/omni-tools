@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Workload\Application\Validation;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
-class ReportQueryValidator
+final class ReportQueryValidator
 {
     public function validate(ReportQuery $query): void
     {

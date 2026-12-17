@@ -10,7 +10,7 @@ use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Application\Validation\HomeworkQueryValidator;
 
-class GetHomeworkHandler implements GetHomework
+final readonly class GetHomeworkHandler implements GetHomework
 {
     public function __construct(
         private HomeworkGateway $homeworkGateway,

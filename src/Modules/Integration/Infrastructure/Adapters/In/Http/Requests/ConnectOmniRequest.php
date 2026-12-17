@@ -6,7 +6,7 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Requests
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class ConnectOmniRequest extends FormRequest
+final class ConnectOmniRequest extends FormRequest
 {
     /** @return array<string, string> */
     public function rules(): array

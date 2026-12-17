@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Schedule\Application\Validation;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
-class ScheduleQueryValidator
+final class ScheduleQueryValidator
 {
     private const int MAX_INTERVAL_DAYS = 31;
 

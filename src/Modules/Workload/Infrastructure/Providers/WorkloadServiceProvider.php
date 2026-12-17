@@ -12,7 +12,7 @@ use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\GetReportHandler;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
 
-class WorkloadServiceProvider extends ServiceProvider
+final class WorkloadServiceProvider extends ServiceProvider
 {
     public function register(): void
     {

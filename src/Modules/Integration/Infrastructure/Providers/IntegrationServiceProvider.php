@@ -14,7 +14,7 @@ use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
 
-class IntegrationServiceProvider extends ServiceProvider
+final class IntegrationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {

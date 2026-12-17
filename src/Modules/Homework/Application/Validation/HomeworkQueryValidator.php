@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Homework\Application\Validation;
 use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
-class HomeworkQueryValidator
+final class HomeworkQueryValidator
 {
     public function validate(HomeworkQuery $query): void
     {

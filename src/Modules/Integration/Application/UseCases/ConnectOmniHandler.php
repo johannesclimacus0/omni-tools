@@ -9,7 +9,7 @@ use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 
-class ConnectOmniHandler implements ConnectOmni
+final readonly class ConnectOmniHandler implements ConnectOmni
 {
     public function __construct(
         private OmniGateway $gateway,

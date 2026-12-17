@@ -10,7 +10,7 @@ use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Application\Validation\ReportQueryValidator;
 
-class GetReportHandler implements GetReport
+final readonly class GetReportHandler implements GetReport
 {
     public function __construct(
         private ReportGateway $reportGateway,

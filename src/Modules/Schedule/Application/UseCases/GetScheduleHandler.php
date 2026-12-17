@@ -10,7 +10,7 @@ use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
 use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Application\Validation\ScheduleQueryValidator;
 
-class GetScheduleHandler implements GetSchedule
+final readonly class GetScheduleHandler implements GetSchedule
 {
     public function __construct(
         private ScheduleGateway $gateway,

@@ -6,7 +6,7 @@ namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\In\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class GetScheduleRequest extends FormRequest
+final class GetScheduleRequest extends FormRequest
 {
     /** @return array<string, string> */
     public function rules(): array

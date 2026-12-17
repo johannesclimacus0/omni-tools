@@ -8,7 +8,7 @@ use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
-class GetNewHomeworksHandler implements GetNewHomeworks
+final readonly class GetNewHomeworksHandler implements GetNewHomeworks
 {
     public function __construct(
         private HomeworkGateway $homeworkGateway,

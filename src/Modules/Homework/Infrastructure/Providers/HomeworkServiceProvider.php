@@ -24,7 +24,7 @@ use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTempo
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\OmniHomeworkGatewayAdapter;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\OmniFileDownloader;
 
-class HomeworkServiceProvider extends ServiceProvider
+final class HomeworkServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
