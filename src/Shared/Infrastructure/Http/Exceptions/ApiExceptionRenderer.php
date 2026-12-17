@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace OmniTools\Shared\Infrastructure\Http\Exceptions;
 
-use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Config;
@@ -97,19 +96,6 @@ final class ApiExceptionRenderer
                 500,
             ),
         };
-    }
-
-    public static function renderConnection(ConnectionException $exception, Request $request): ?JsonResponse
-    {
-        if (! self::isOmniRequest($request)) {
-            return null;
-        }
-
-        return self::error(
-            'Omni service is unavailable.',
-            'OMNI_UNAVAILABLE',
-            503,
-        );
     }
 
     public static function renderInvalidQuery(InvalidQueryException $exception, Request $request): ?JsonResponse
