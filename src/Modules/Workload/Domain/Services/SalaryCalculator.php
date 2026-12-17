@@ -10,10 +10,9 @@ use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 
 final class SalaryCalculator
 {
-    /** @param list<DurationVO> $durations */
-    public function calculate(array $durations, PaymentRateVO $rate): MoneyVO
+    public function calculate(DurationVO $duration, PaymentRateVO $rate): MoneyVO
     {
-        return $rate->calculate($this->calculateTotalDuration($durations));
+        return $rate->calculate($duration);
     }
 
     /** @param list<DurationVO> $durations */

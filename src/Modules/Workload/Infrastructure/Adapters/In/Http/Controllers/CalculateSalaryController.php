@@ -14,9 +14,7 @@ use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
 use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateSalaryRequest;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\SalaryResource;
-use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSessionResolver;
-use OverflowException;
 
 final readonly class CalculateSalaryController
 {
@@ -26,10 +24,8 @@ final readonly class CalculateSalaryController
 
     public function __invoke(CalculateSalaryRequest $request): JsonResponse
     {
-        $sessionId = OmniSessionResolver::requireId($request);
-
         $reportQuery = new ReportQuery(
-            sessionId: $sessionId,
+            sessionId: OmniSessionResolver::requireId($request),
             month: $request->integer('month'),
             year: $request->integer('year'),
         );
@@ -47,20 +43,12 @@ final readonly class CalculateSalaryController
 
         $paymentRate = PaymentRateVO::fromUnit($amount, $unit);
 
-        try {
-            $result = $this->calculateSalary->execute(
-                new CalculateSalaryQuery(
-                    reportQuery: $reportQuery,
-                    paymentRate: $paymentRate,
-                ),
-            );
-        } catch (OverflowException) {
-            return ApiExceptionRenderer::error(
-                'Salary calculation exceeds the supported range.',
-                'SALARY_CALCULATION_OVERFLOW',
-                422,
-            );
-        }
+        $result = $this->calculateSalary->execute(
+            new CalculateSalaryQuery(
+                reportQuery: $reportQuery,
+                paymentRate: $paymentRate,
+            ),
+        );
 
         return SalaryResource::make($result, $unit)
             ->response()

@@ -8,6 +8,7 @@ use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
@@ -37,12 +38,34 @@ final readonly class OmniReportGatewayAdapter implements ReportGateway
                 ],
             );
 
-            return OmniResponseMapper::map(
+            $report = OmniResponseMapper::map(
                 $data,
                 $this->reportMapper->map(...),
                 $endpoint,
             );
-        },
-        );
+
+            $this->assertReportPeriod($report, $query);
+
+            return $report;
+        });
+    }
+
+    private function assertReportPeriod(ReportDTO $report, ReportQuery $query): void
+    {
+        $period = sprintf('%04d-%02d', $query->year, $query->month);
+
+        if (
+            $report->startsAt->format('Y-m') !== $period
+            || $report->endsAt->format('Y-m') !== $period
+            || $report->startsAt > $report->endsAt
+        ) {
+            throw new OmniInvalidResponseException('Omni report period does not match the requested period.');
+        }
+
+        foreach ($report->lessons as $lesson) {
+            if ($lesson->date < $report->startsAt || $lesson->date > $report->endsAt) {
+                throw new OmniInvalidResponseException('Omni report contains a lesson outside its period.');
+            }
+        }
     }
 }

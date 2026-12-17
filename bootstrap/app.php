@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Modules\Workload\Application\Exceptions\SalaryCalculationOverflowException;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
 use OmniTools\Shared\Infrastructure\Http\Middleware\EnsureOmniConnected;
@@ -89,6 +90,20 @@ return Application::configure(basePath: dirname(__DIR__))
                     'Failed to process temporary file.',
                     'TEMPORARY_FILE_FAILED',
                     500,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (SalaryCalculationOverflowException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'Salary calculation exceeds the supported range.',
+                    'SALARY_CALCULATION_OVERFLOW',
+                    422,
                 );
             },
         );
