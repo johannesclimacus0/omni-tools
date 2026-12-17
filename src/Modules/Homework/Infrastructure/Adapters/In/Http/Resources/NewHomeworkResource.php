@@ -7,15 +7,35 @@ namespace OmniTools\Modules\Homework\Infrastructure\Adapters\In\Http\Resources;
 use DateTimeInterface;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use LogicException;
 use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 
 final class NewHomeworkResource extends JsonResource
 {
-    /** @return array<string, mixed> */
+    /**
+     * @return array{
+     *     taskId: int,
+     *     subjectId: int,
+     *     subjectName: string,
+     *     title: string,
+     *     issuedAt: string,
+     *     submissionId: int|null,
+     *     studentId: int,
+     *     studentName: string,
+     *     groupName: string,
+     *     submittedAt: string|null,
+     *     mark: int|null,
+     *     answerText: string|null,
+     *     hasFile: bool,
+     * }
+     */
     public function toArray(Request $request): array
     {
-        /** @var NewHomeworkDTO $homework */
         $homework = $this->resource;
+
+        if (! $homework instanceof NewHomeworkDTO) {
+            throw new LogicException('NewHomeworkResource expects NewHomeworkDTO.');
+        }
 
         $submission = $homework->submission;
 

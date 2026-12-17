@@ -6,15 +6,31 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use LogicException;
 use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
 
 final class ReportLessonResource extends JsonResource
 {
-    /** @return array<string, mixed> */
+    /**
+     * @return array{
+     *     scheduleId: int,
+     *     lessonNumber: int,
+     *     date: string,
+     *     groupId: int,
+     *     groupNames: list<string>,
+     *     disciplineId: int,
+     *     disciplineName: string,
+     *     topic: string|null,
+     *     durationSeconds: int,
+     * }
+     */
     public function toArray(Request $request): array
     {
-        /** @var ReportLessonDTO $lesson */
         $lesson = $this->resource;
+
+        if (! $lesson instanceof ReportLessonDTO) {
+            throw new LogicException('ReportLessonResource expects ReportLessonDTO.');
+        }
 
         return [
             'scheduleId' => $lesson->scheduleId,
