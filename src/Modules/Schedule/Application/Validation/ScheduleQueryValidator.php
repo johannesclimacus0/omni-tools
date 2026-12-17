@@ -9,15 +9,25 @@ use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
 class ScheduleQueryValidator
 {
+    private const int MAX_INTERVAL_DAYS = 31;
+
     public function validate(ScheduleQuery $query): void
     {
+        if (trim($query->sessionId) === '') {
+            throw new InvalidQueryException('SessionId must not be empty.');
+        }
+
         if ($query->from > $query->to) {
-            throw new InvalidQueryException('Start date must be before end date');
+            throw new InvalidQueryException('Start date must be before end date.');
         }
 
-        if ($query->from->diff($query->to)->days + 1 > 31) {
-            throw new InvalidQueryException('Interval must not exceed 31 days');
+        if ($query->from->diff($query->to)->days + 1 > self::MAX_INTERVAL_DAYS) {
+            throw new InvalidQueryException(
+                sprintf(
+                    'Interval must not exceed %d days.',
+                    self::MAX_INTERVAL_DAYS,
+                ),
+            );
         }
-
     }
 }

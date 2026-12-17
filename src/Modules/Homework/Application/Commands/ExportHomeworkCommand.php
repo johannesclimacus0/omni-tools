@@ -8,9 +8,9 @@ use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 
 final readonly class ExportHomeworkCommand
 {
-    /**
-     * @param  list<int>  $taskIds
-     */
+    public const int MAX_TASK_IDS = 50;
+
+    /** @param list<int> $taskIds */
     public function __construct(
         public HomeworkQuery $query,
         public array $taskIds,

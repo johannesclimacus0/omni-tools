@@ -25,8 +25,8 @@ final readonly class HomeworkController
             sessionId: $sessionId,
             groupId: $request->integer('groupId'),
             subjectId: $request->integer('subjectId'),
-            limit: $request->integer('limit', 10),
-            offset: $request->integer('offset'),
+            limit: $request->integer('limit', HomeworkQuery::DEFAULT_LIMIT),
+            offset: $request->integer('offset', HomeworkQuery::DEFAULT_OFFSET),
         );
 
         $items = $this->getHomework->execute($query);

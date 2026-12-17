@@ -15,8 +15,6 @@ use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 
 final readonly class ExportHomeworkHandler implements ExportHomework
 {
-    private const int MAX_TASKS = 50;
-
     public function __construct(
         private GetHomework $getHomework,
         private BuildHomeworkArchiveAction $buildHomeworkArchive,
@@ -62,7 +60,7 @@ final readonly class ExportHomeworkHandler implements ExportHomework
             throw new HomeworkExportException('No homework tasks selected.');
         }
 
-        if (count($taskIds) > self::MAX_TASKS) {
+        if (count($taskIds) > ExportHomeworkCommand::MAX_TASK_IDS) {
             throw new HomeworkExportException('Too many homework tasks selected.');
         }
 

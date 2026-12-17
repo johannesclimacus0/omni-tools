@@ -21,6 +21,8 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
 
     public function execute(ExportNewHomeworksCommand $command): ArchiveResultDTO
     {
+        $selectedIds = $this->resolveSubmissionIds($command);
+
         $homeworks = $this->getNewHomeworks->execute($command->sessionId);
 
         $homeworksById = [];
@@ -33,9 +35,7 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
             }
         }
 
-        $ids = $command->submissionIds === null
-            ? array_keys($homeworksById)
-            : array_values(array_unique($command->submissionIds));
+        $ids = $selectedIds ?? array_keys($homeworksById);
 
         if ($ids === []) {
             throw new HomeworkExportException('No new homeworks selected.');
@@ -64,5 +64,33 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
             items: $items,
             archiveFilename: 'new-homeworks.zip',
         );
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private function resolveSubmissionIds(ExportNewHomeworksCommand $command): ?array
+    {
+        if ($command->submissionIds === null) {
+            return null;
+        }
+
+        $ids = array_values(array_unique($command->submissionIds));
+
+        if ($ids === []) {
+            throw new HomeworkExportException('No new homeworks selected.');
+        }
+
+        if (count($ids) > ExportNewHomeworksCommand::MAX_SUBMISSION_IDS) {
+            throw new HomeworkExportException('Too many homeworks selected.');
+        }
+
+        foreach ($ids as $id) {
+            if ($id <= 0) {
+                throw new HomeworkExportException('Invalid homework submission ID.');
+            }
+        }
+
+        return $ids;
     }
 }
