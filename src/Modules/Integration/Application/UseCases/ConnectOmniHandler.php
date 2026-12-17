@@ -4,18 +4,18 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Application\UseCases;
 
-use OmniTools\Modules\Integration\Application\DTO\ConnectionResult;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
+use OmniTools\Modules\Integration\Application\DTO\ConnectionResultDTO;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 
-class ConnectOmniHandler implements ConnectOmni
+final readonly class ConnectOmniHandler implements ConnectOmni
 {
     public function __construct(
         private OmniGateway $gateway,
     ) {}
 
-    public function execute(Credentials $credentials): ConnectionResult
+    public function execute(CredentialsDTO $credentials): ConnectionResultDTO
     {
         return $this->gateway->connect($credentials);
     }

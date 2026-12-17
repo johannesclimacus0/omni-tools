@@ -25,15 +25,25 @@ return static function (DeptracConfig $config): void {
             $infrastructure = Layer::withName('Infrastructure')->collectors(
                 DirectoryConfig::create('src/.*/Infrastructure/.*'),
             ),
+            $sharedSupport = Layer::withName('SharedSupport')->collectors(
+                DirectoryConfig::create('src/Shared/Support/.*'),
+            ),
             $framework = Layer::withName('Framework')->collectors(
                 ClassLikeConfig::create('^(Illuminate|Laravel|Symfony|GuzzleHttp|Psr|Carbon).*'),
             ),
         )
         ->rulesets(
-            Ruleset::forLayer($domain),
-            Ruleset::forLayer($application)->accesses($domain),
+            Ruleset::forLayer($sharedSupport),
+            Ruleset::forLayer($domain)->accesses(
+                $sharedSupport,
+            ),
+            Ruleset::forLayer($application)->accesses(
+                $sharedSupport,
+                $domain
+            ),
             Ruleset::forLayer($infrastructure)->accesses(
                 $domain,
+                $sharedSupport,
                 $application,
                 $framework,
             ),
@@ -41,6 +51,7 @@ return static function (DeptracConfig $config): void {
                 $domain,
                 $application,
                 $infrastructure,
+                $sharedSupport,
                 $framework,
             ),
             Ruleset::forLayer($framework),

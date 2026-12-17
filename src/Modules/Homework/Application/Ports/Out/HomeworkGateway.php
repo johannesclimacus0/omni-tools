@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Ports\Out;
 
-use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
-use OmniTools\Modules\Homework\Application\DTO\NewHomework;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
+use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
+use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 
 interface HomeworkGateway
 {
-    /** @return list<HomeworkTask> */
+    /** @return list<HomeworkTaskDTO> */
     public function getHomework(HomeworkQuery $query): array;
 
-    /** @return list<NewHomework> */
+    /** @return list<NewHomeworkDTO> */
     public function getNewHomeworks(string $sessionId): array;
 }

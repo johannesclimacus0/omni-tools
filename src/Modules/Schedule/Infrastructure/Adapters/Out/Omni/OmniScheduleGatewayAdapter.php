@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni;
 
-use DateTimeImmutable;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleItem;
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleQuery;
+use Carbon\CarbonImmutable;
+use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
 use OmniTools\Modules\Schedule\Application\Ports\Out\ScheduleGateway;
+use OmniTools\Modules\Schedule\Application\Queries\ScheduleQuery;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Calendar\WeekOffsetCalculator;
 use OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping\ScheduleMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
 {
@@ -24,62 +24,58 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
         private ScheduleMapper $mapper,
     ) {}
 
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     public function getSchedule(ScheduleQuery $query): array
     {
-        $session = $this->sessionStore->get($query->sessionId);
-
-        $now = new DateTimeImmutable('now', $query->from->getTimezone());
+        $now = CarbonImmutable::now($query->from->getTimezone());
 
         $weeks = $this->weekOffsetCalculator->calculate($query->from, $query->to, $now);
 
         $items = [];
 
         foreach ($weeks as $week) {
-            $items = array_merge($items, $this->fetchWeek($session, $week));
+            $items = array_merge($items, $this->sessionStore->withSession(
+                $query->sessionId,
+                fn (OmniSession $session): array => $this->fetchWeek($session, $week),
+            ));
         }
 
         $items = $this->filterByDate($items, $query);
 
-        usort($items, static fn (ScheduleItem $a, ScheduleItem $b): int => [$a->date, $a->lessonNumber] <=> [$b->date, $b->lessonNumber],
+        usort($items, static fn (ScheduleItemDTO $a, ScheduleItemDTO $b): int => [$a->date, $a->lessonNumber] <=> [$b->date, $b->lessonNumber],
         );
 
         return $items;
     }
 
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     private function fetchWeek(OmniSession $session, int $week): array
     {
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/schedule/get-schedule', [
-                'week' => $week,
-            ]);
+        $endpoint = '/schedule/get-schedule';
 
-        if (! $response->successful()) {
-            throw new RuntimeException(
-                'Failed to retrieve Omni schedule.',
-            );
-        }
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+            data: ['week' => $week],
+        );
 
-        return $this->mapper->map($response->json());
+        return OmniResponseMapper::map(
+            $data,
+            $this->mapper->map(...),
+            $endpoint,
+        );
     }
 
     /**
-     * @param  list<ScheduleItem>  $items
-     * @return list<ScheduleItem>
+     * @param  list<ScheduleItemDTO>  $items
+     * @return list<ScheduleItemDTO>
      */
     private function filterByDate(array $items, ScheduleQuery $query): array
     {
-        $from = $query->from->format('Y-m-d');
-        $to = $query->to->format('Y-m-d');
-
-        return array_values(array_filter($items, static fn (ScheduleItem $item): bool => $item->date >= $from && $item->date <= $to,
+        return array_values(array_filter(
+            $items,
+            static fn (ScheduleItemDTO $item): bool => $item->date >= $query->from
+                && $item->date <= $query->to,
         ));
     }
 }

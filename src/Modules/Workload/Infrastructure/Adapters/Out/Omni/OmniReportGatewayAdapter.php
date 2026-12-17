@@ -4,15 +4,17 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni;
 
-use OmniTools\Modules\Workload\Application\DTO\Report;
-use OmniTools\Modules\Workload\Application\DTO\ReportQuery;
+use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
-class OmniReportGatewayAdapter implements ReportGateway
+final readonly class OmniReportGatewayAdapter implements ReportGateway
 {
     public function __construct(
         private OmniHttpClient $httpClient,
@@ -20,28 +22,50 @@ class OmniReportGatewayAdapter implements ReportGateway
         private ReportMapper $reportMapper,
     ) {}
 
-    public function getReport(ReportQuery $query): Report
+    public function getReport(ReportQuery $query): ReportDTO
     {
-        $session = $this->sessionStore->get($query->sessionId);
+        return $this->sessionStore->withSession($query->sessionId, function (OmniSession $session) use ($query): ReportDTO {
+            $endpoint = '/report/get-report';
 
-        $response = $this->httpClient
-            ->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/report/get-report', [
-                'month' => (string) $query->month,
-                'year' => (string) $query->year,
-                'activityTypeId' => null,
-                'entityId' => null,
-            ]);
+            $data = $this->httpClient->post(
+                session: $session,
+                endpoint: $endpoint,
+                data: [
+                    'month' => (string) $query->month,
+                    'year' => (string) $query->year,
+                    'activityTypeId' => null,
+                    'entityId' => null,
+                ],
+            );
 
-        if (! $response->successful()) {
-            throw new RuntimeException('Failed to retrieve Omni report.');
+            $report = OmniResponseMapper::map(
+                $data,
+                $this->reportMapper->map(...),
+                $endpoint,
+            );
+
+            $this->assertReportPeriod($report, $query);
+
+            return $report;
+        });
+    }
+
+    private function assertReportPeriod(ReportDTO $report, ReportQuery $query): void
+    {
+        $period = sprintf('%04d-%02d', $query->year, $query->month);
+
+        if (
+            $report->startsAt->format('Y-m') !== $period
+            || $report->endsAt->format('Y-m') !== $period
+            || $report->startsAt > $report->endsAt
+        ) {
+            throw new OmniInvalidResponseException('Omni report period does not match the requested period.');
         }
 
-        return $this->reportMapper->map($response->json());
+        foreach ($report->lessons as $lesson) {
+            if ($lesson->date < $report->startsAt || $lesson->date > $report->endsAt) {
+                throw new OmniInvalidResponseException('Omni report contains a lesson outside its period.');
+            }
+        }
     }
 }

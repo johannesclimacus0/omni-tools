@@ -4,25 +4,23 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
-use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchive;
-use OmniTools\Modules\Homework\Application\DTO\ArchiveResult;
-use OmniTools\Modules\Homework\Application\DTO\ExportHomeworkCommand;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkTask;
+use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchiveAction;
+use OmniTools\Modules\Homework\Application\Commands\ExportHomeworkCommand;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportHomework;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 
 final readonly class ExportHomeworkHandler implements ExportHomework
 {
-    private const int MAX_TASKS = 50;
-
     public function __construct(
         private GetHomework $getHomework,
-        private BuildHomeworkArchive $buildHomeworkArchive,
+        private BuildHomeworkArchiveAction $buildHomeworkArchive,
     ) {}
 
-    public function execute(ExportHomeworkCommand $command): ArchiveResult
+    public function execute(ExportHomeworkCommand $command): ArchiveResultDTO
     {
         $tasks = $this->selectTasks($command);
 
@@ -30,7 +28,7 @@ final readonly class ExportHomeworkHandler implements ExportHomework
 
         foreach ($tasks as $task) {
             foreach ($task->submissions as $submission) {
-                $items[] = new HomeworkExportItem(
+                $items[] = new HomeworkExportItemDTO(
                     taskId: $task->id,
                     subjectId: $command->query->subjectId,
                     subjectName: sprintf('Предмет %d', $command->query->subjectId),
@@ -52,7 +50,7 @@ final readonly class ExportHomeworkHandler implements ExportHomework
     }
 
     /**
-     * @return list<HomeworkTask>
+     * @return list<HomeworkTaskDTO>
      */
     private function selectTasks(ExportHomeworkCommand $command): array
     {
@@ -62,7 +60,7 @@ final readonly class ExportHomeworkHandler implements ExportHomework
             throw new HomeworkExportException('No homework tasks selected.');
         }
 
-        if (count($taskIds) > self::MAX_TASKS) {
+        if (count($taskIds) > ExportHomeworkCommand::MAX_TASK_IDS) {
             throw new HomeworkExportException('Too many homework tasks selected.');
         }
 

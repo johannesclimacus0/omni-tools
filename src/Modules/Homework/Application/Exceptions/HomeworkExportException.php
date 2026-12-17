@@ -6,4 +6,4 @@ namespace OmniTools\Modules\Homework\Application\Exceptions;
 
 use RuntimeException;
 
-class HomeworkExportException extends RuntimeException {}
+final class HomeworkExportException extends RuntimeException {}

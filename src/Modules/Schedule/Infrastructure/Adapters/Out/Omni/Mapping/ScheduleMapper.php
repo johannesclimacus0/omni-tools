@@ -4,35 +4,29 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Schedule\Infrastructure\Adapters\Out\Omni\Mapping;
 
-use OmniTools\Modules\Schedule\Application\DTO\ScheduleItem;
-use RuntimeException;
+use OmniTools\Modules\Schedule\Application\DTO\ScheduleItemDTO;
+use OmniTools\Shared\Infrastructure\Mapping\DateMapper;
+use OmniTools\Shared\Infrastructure\Mapping\Exceptions\MappingException;
+use OmniTools\Shared\Infrastructure\Mapping\ValueMapper;
 
 final class ScheduleMapper
 {
-    /** @return list<ScheduleItem> */
+    /** @return list<ScheduleItemDTO> */
     public function map(mixed $data): array
     {
-        if (
-            ! is_array($data)
-            || ! is_array($data['body'] ?? null)
-            || ! is_array($data['dates'] ?? null)
-        ) {
-            throw new RuntimeException('Invalid schedule response.');
-        }
+        $data = ValueMapper::asArray($data);
+
+        $body = ValueMapper::asArray($data['body'] ?? null);
+        $dates = ValueMapper::asArray($data['dates'] ?? null);
 
         $items = [];
 
-        foreach ($data['body'] as $lessons) {
-            if (! is_array($lessons)) {
-                throw new RuntimeException('Invalid schedule row.');
-            }
-
-            foreach ($lessons as $lesson) {
-                if (! is_array($lesson)) {
-                    throw new RuntimeException('Invalid schedule item.');
-                }
-
-                $items[] = $this->mapLesson($lesson, $data['dates']);
+        foreach ($body as $lessons) {
+            foreach (ValueMapper::asArray($lessons) as $lesson) {
+                $items[] = $this->mapLesson(
+                    ValueMapper::asArray($lesson),
+                    $dates,
+                );
             }
         }
 
@@ -43,60 +37,27 @@ final class ScheduleMapper
      * @param  array<array-key, mixed>  $lesson
      * @param  array<array-key, mixed>  $dates
      */
-    private function mapLesson(array $lesson, array $dates): ScheduleItem
+    private function mapLesson(array $lesson, array $dates): ScheduleItemDTO
     {
-        $weekday = $this->integer($lesson['weekday'] ?? null);
-        $lessonNumber = $this->integer($lesson['lenta'] ?? null);
+        $weekday = ValueMapper::asInt($lesson['weekday'] ?? null);
+        $lessonNumber = ValueMapper::asNonNegativeInt($lesson['lenta'] ?? null);
 
-        if ($weekday < 1 || $weekday > 7 || $lessonNumber < 0) {
-            throw new RuntimeException('Invalid schedule position.');
+        if ($weekday < 1 || $weekday > 7) {
+            throw new MappingException('Invalid schedule weekday.');
         }
 
-        $groups = $this->string($lesson['groups'] ?? null);
+        $groups = ValueMapper::asString($lesson['groups'] ?? null);
 
-        return new ScheduleItem(
+        return new ScheduleItemDTO(
             lessonNumber: $lessonNumber,
             weekday: $weekday,
-            date: $this->string($dates[$weekday] ?? null),
-            groups: $this->mapGroups($groups),
-            classroom: $this->string($lesson['num_rooms'] ?? null),
-            subject: $this->string($lesson['name_spec'] ?? null),
-            startsAt: $this->string($lesson['l_start'] ?? null),
-            endsAt: $this->string($lesson['l_end'] ?? null),
-            type: $this->string($lesson['scheduleType'] ?? null),
+            date: DateMapper::asDate($dates[$weekday] ?? null),
+            groups: ValueMapper::splitCommaSeparated($groups),
+            classroom: ValueMapper::asString($lesson['num_rooms'] ?? null),
+            subject: ValueMapper::asString($lesson['name_spec'] ?? null),
+            startsAt: ValueMapper::asString($lesson['l_start'] ?? null),
+            endsAt: ValueMapper::asString($lesson['l_end'] ?? null),
+            type: ValueMapper::asString($lesson['scheduleType'] ?? null),
         );
-    }
-
-    /** @return list<string> */
-    private function mapGroups(string $groups): array
-    {
-        return explode(',', $groups)
-                |> (fn ($x) => array_map('trim', $x))
-                |> (fn ($x) => array_filter($x, static fn (string $group): bool => $group !== ''))
-                |> array_values(...);
-    }
-
-    private function integer(mixed $value): int
-    {
-        if (! is_string($value) && ! is_int($value)) {
-            throw new RuntimeException('Invalid integer value.');
-        }
-
-        $integer = filter_var($value, FILTER_VALIDATE_INT);
-
-        if (! is_int($integer)) {
-            throw new RuntimeException('Invalid integer value.');
-        }
-
-        return $integer;
-    }
-
-    private function string(mixed $value): string
-    {
-        if (! is_string($value)) {
-            throw new RuntimeException('Invalid string value.');
-        }
-
-        return $value;
     }
 }

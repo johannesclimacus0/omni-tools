@@ -5,10 +5,11 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication;
 
 use GuzzleHttp\Cookie\CookieJar;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
-use RuntimeException;
 
 final readonly class OmniAuthenticator
 {
@@ -17,49 +18,48 @@ final readonly class OmniAuthenticator
         private CsrfExtractor $csrfExtractor,
     ) {}
 
-    public function authenticate(Credentials $credentials): OmniSession
+    public function authenticate(CredentialsDTO $credentials): OmniSession
     {
         $cookies = new CookieJar;
 
-        $loginPage = $this->httpClient->create($cookies)
-            ->get('/login/index');
+        $loginPage = $this->httpClient->getHtml($cookies, '/login/index');
 
-        if (! $loginPage->successful()) {
-            throw new RuntimeException('Failed to load login page.');
-        }
+        $csrf = $this->csrfExtractor->extract($loginPage);
 
-        $csrf = $this->csrfExtractor->extract($loginPage->body());
-
-        $login = $this->httpClient->create($cookies)
-            ->acceptJson()
-            ->withHeader('X-CSRF-Token', $csrf)
-            ->post('/auth/login', [
+        $login = $this->httpClient->postWithCsrf(
+            cookies: $cookies,
+            endpoint: '/auth/login',
+            csrf: $csrf,
+            data: [
                 'LoginForm' => [
                     'id_city' => null,
                     'username' => $credentials->username,
                     'password' => $credentials->password,
                 ],
-            ]);
+            ],
+        );
 
-        if (! $login->successful() || $login->json('success') !== true) {
-            throw new RuntimeException('Omni authentication failed.');
+        $success = $login['success'] ?? null;
+
+        if ($success === false) {
+            throw new OmniAuthenticationException('Omni authentication failed.');
         }
 
-        $idLocalHash = $login->json('IdLocalHash');
+        if ($success !== true) {
+            throw new OmniInvalidResponseException('Invalid Omni authentication response.');
+        }
+
+        $idLocalHash = $login['IdLocalHash'] ?? null;
 
         if (! is_string($idLocalHash) || $idLocalHash === '') {
-            throw new RuntimeException('IdLocalHash is missing.');
+            throw new OmniInvalidResponseException('IdLocalHash is missing.');
         }
 
-        $dashboard = $this->httpClient->create($cookies)->get('/');
-
-        if (! $dashboard->successful()) {
-            throw new RuntimeException('Failed to load dashboard.');
-        }
+        $dashboard = $this->httpClient->getHtml($cookies, '/');
 
         return new OmniSession(
             cookies: $cookies,
-            csrf: $this->csrfExtractor->extract($dashboard->body()),
+            csrf: $this->csrfExtractor->extract($dashboard),
             idLocalHash: $idLocalHash,
         );
     }

@@ -7,7 +7,7 @@ namespace OmniTools\Modules\Integration\Application\UseCases;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 
-class DisconnectOmniHandler implements DisconnectOmni
+final readonly class DisconnectOmniHandler implements DisconnectOmni
 {
     public function __construct(
         private OmniGateway $omniGateway,

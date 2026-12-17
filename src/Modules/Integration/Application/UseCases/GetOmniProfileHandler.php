@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Application\UseCases;
 
-use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
+use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 
-class GetOmniProfileHandler implements GetOmniProfile
+final readonly class GetOmniProfileHandler implements GetOmniProfile
 {
     public function __construct(
         private OmniGateway $gateway,
     ) {}
 
-    public function execute(string $sessionId): TeacherProfile
+    public function execute(string $sessionId): TeacherProfileDTO
     {
         return $this->gateway->getProfile($sessionId);
     }

@@ -4,15 +4,15 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Application\Ports\Out;
 
-use OmniTools\Modules\Integration\Application\DTO\ConnectionResult;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
-use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
+use OmniTools\Modules\Integration\Application\DTO\ConnectionResultDTO;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
+use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 
 interface OmniGateway
 {
-    public function connect(Credentials $credentials): ConnectionResult;
+    public function connect(CredentialsDTO $credentials): ConnectionResultDTO;
 
-    public function getProfile(string $sessionId): TeacherProfile;
+    public function getProfile(string $sessionId): TeacherProfileDTO;
 
     public function disconnect(string $sessionId): void;
 }

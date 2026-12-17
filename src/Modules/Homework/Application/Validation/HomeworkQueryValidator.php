@@ -4,31 +4,37 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\Validation;
 
-use InvalidArgumentException;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkQuery;
+use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
+use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
-class HomeworkQueryValidator
+final class HomeworkQueryValidator
 {
     public function validate(HomeworkQuery $query): void
     {
+        if (trim($query->sessionId) === '') {
+            throw new InvalidQueryException('SessionId must not be empty.');
+        }
+
         if ($query->groupId <= 0) {
-            throw new InvalidArgumentException('GroupId must be positive');
+            throw new InvalidQueryException('GroupId must be positive.');
         }
 
         if ($query->subjectId <= 0) {
-            throw new InvalidArgumentException('Subjectid must be positive');
+            throw new InvalidQueryException('SubjectId must be positive.');
         }
 
-        if ($query->limit > 50 || $query->limit < 1) {
-            throw new InvalidArgumentException('Limit must be between 1 and 50');
+        if ($query->limit < HomeworkQuery::MIN_LIMIT || $query->limit > HomeworkQuery::MAX_LIMIT) {
+            throw new InvalidQueryException(
+                sprintf(
+                    'Limit must be between %d and %d.',
+                    HomeworkQuery::MIN_LIMIT,
+                    HomeworkQuery::MAX_LIMIT,
+                ),
+            );
         }
 
         if ($query->offset < 0) {
-            throw new InvalidArgumentException('Offset cannot be negative');
-        }
-
-        if ($query->sessionId === '') {
-            throw new InvalidArgumentException('SessionId must not be empty');
+            throw new InvalidQueryException('Offset cannot be negative.');
         }
     }
 }

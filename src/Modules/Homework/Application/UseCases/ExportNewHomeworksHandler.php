@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Application\UseCases;
 
-use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchive;
-use OmniTools\Modules\Homework\Application\DTO\ArchiveResult;
-use OmniTools\Modules\Homework\Application\DTO\ExportNewHomeworksCommand;
-use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItem;
+use OmniTools\Modules\Homework\Application\Actions\BuildHomeworkArchiveAction;
+use OmniTools\Modules\Homework\Application\Commands\ExportNewHomeworksCommand;
+use OmniTools\Modules\Homework\Application\DTO\ArchiveResultDTO;
+use OmniTools\Modules\Homework\Application\DTO\HomeworkExportItemDTO;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
@@ -16,11 +16,13 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
 {
     public function __construct(
         private GetNewHomeworks $getNewHomeworks,
-        private BuildHomeworkArchive $buildHomeworkArchive,
+        private BuildHomeworkArchiveAction $buildHomeworkArchive,
     ) {}
 
-    public function execute(ExportNewHomeworksCommand $command): ArchiveResult
+    public function execute(ExportNewHomeworksCommand $command): ArchiveResultDTO
     {
+        $selectedIds = $this->resolveSubmissionIds($command);
+
         $homeworks = $this->getNewHomeworks->execute($command->sessionId);
 
         $homeworksById = [];
@@ -33,9 +35,7 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
             }
         }
 
-        $ids = $command->submissionIds === null
-            ? array_keys($homeworksById)
-            : array_values(array_unique($command->submissionIds));
+        $ids = $selectedIds ?? array_keys($homeworksById);
 
         if ($ids === []) {
             throw new HomeworkExportException('No new homeworks selected.');
@@ -50,7 +50,7 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
                 throw new HomeworkExportException('Selected homework is unavailable.');
             }
 
-            $items[] = new HomeworkExportItem(
+            $items[] = new HomeworkExportItemDTO(
                 taskId: $homework->taskId,
                 subjectId: $homework->subjectId,
                 subjectName: $homework->subjectName,
@@ -64,5 +64,33 @@ final readonly class ExportNewHomeworksHandler implements ExportNewHomeworks
             items: $items,
             archiveFilename: 'new-homeworks.zip',
         );
+    }
+
+    /**
+     * @return list<int>|null
+     */
+    private function resolveSubmissionIds(ExportNewHomeworksCommand $command): ?array
+    {
+        if ($command->submissionIds === null) {
+            return null;
+        }
+
+        $ids = array_values(array_unique($command->submissionIds));
+
+        if ($ids === []) {
+            throw new HomeworkExportException('No new homeworks selected.');
+        }
+
+        if (count($ids) > ExportNewHomeworksCommand::MAX_SUBMISSION_IDS) {
+            throw new HomeworkExportException('Too many homeworks selected.');
+        }
+
+        foreach ($ids as $id) {
+            if ($id <= 0) {
+                throw new HomeworkExportException('Invalid homework submission ID.');
+            }
+        }
+
+        return $ids;
     }
 }

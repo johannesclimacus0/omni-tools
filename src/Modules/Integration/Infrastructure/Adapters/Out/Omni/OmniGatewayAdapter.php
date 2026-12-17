@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni;
 
-use OmniTools\Modules\Integration\Application\DTO\ConnectionResult;
-use OmniTools\Modules\Integration\Application\DTO\Credentials;
-use OmniTools\Modules\Integration\Application\DTO\TeacherProfile;
+use OmniTools\Modules\Integration\Application\DTO\ConnectionResultDTO;
+use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
+use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
+use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
-use RuntimeException;
 
 final readonly class OmniGatewayAdapter implements OmniGateway
 {
@@ -24,7 +24,7 @@ final readonly class OmniGatewayAdapter implements OmniGateway
         private RedisOmniSessionStore $sessionStore,
     ) {}
 
-    public function connect(Credentials $credentials): ConnectionResult
+    public function connect(CredentialsDTO $credentials): ConnectionResultDTO
     {
         $session = $this->authenticator->authenticate($credentials);
 
@@ -32,14 +32,15 @@ final readonly class OmniGatewayAdapter implements OmniGateway
 
         $sessionId = $this->sessionStore->save($session);
 
-        return new ConnectionResult($sessionId, $profile);
+        return new ConnectionResultDTO($sessionId, $profile);
     }
 
-    public function getProfile(string $sessionId): TeacherProfile
+    public function getProfile(string $sessionId): TeacherProfileDTO
     {
-        $session = $this->sessionStore->get($sessionId);
-
-        return $this->fetchProfile($session);
+        return $this->sessionStore->withSession(
+            $sessionId,
+            $this->fetchProfile(...),
+        );
     }
 
     public function disconnect(string $sessionId): void
@@ -47,20 +48,19 @@ final readonly class OmniGatewayAdapter implements OmniGateway
         $this->sessionStore->delete($sessionId);
     }
 
-    private function fetchProfile(OmniSession $session): TeacherProfile
+    private function fetchProfile(OmniSession $session): TeacherProfileDTO
     {
-        $response = $this->httpClient->create($session->cookies)
-            ->acceptJson()
-            ->withHeaders([
-                'Id-Local-Hash' => $session->idLocalHash,
-                'X-CSRF-Token' => $session->csrf,
-            ])
-            ->post('/profile/get-profile');
+        $endpoint = '/profile/get-profile';
 
-        if (! $response->successful()) {
-            throw new RuntimeException('Failed to retrieve profile.');
-        }
+        $data = $this->httpClient->post(
+            session: $session,
+            endpoint: $endpoint,
+        );
 
-        return $this->profileMapper->map($response->json('teach_info'));
+        return OmniResponseMapper::map(
+            $data['teach_info'] ?? null,
+            $this->profileMapper->map(...),
+            $endpoint,
+        );
     }
 }

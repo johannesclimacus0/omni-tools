@@ -6,7 +6,7 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class ReportRequest extends FormRequest
+final class ReportRequest extends FormRequest
 {
     /**
      * @return array<string, string>
