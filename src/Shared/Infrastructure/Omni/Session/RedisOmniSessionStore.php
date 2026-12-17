@@ -57,6 +57,14 @@ final class RedisOmniSessionStore
      */
     public function withSession(string $sessionId, callable $operation): mixed
     {
+        $lockTtl = Config::integer('omni.session_lock_ttl');
+        $lockWait = Config::integer('omni.session_lock_wait');
+        $httpTimeout = Config::integer('omni.http.timeout');
+
+        if ($lockWait < 0 || $httpTimeout <= 0 || $lockTtl <= $httpTimeout) {
+            throw new OmniSessionStorageException('Invalid Omni session lock configuration.');
+        }
+
         try {
             $store = Cache::store('redis')->getStore();
 
@@ -64,14 +72,9 @@ final class RedisOmniSessionStore
                 throw new OmniSessionStorageException('Omni session store does not support locking.');
             }
 
-            $lock = $store->lock(
-                self::LOCK_PREFIX.$sessionId,
-                Config::integer('omni.session_lock_ttl'),
-            );
+            $lock = $store->lock(self::LOCK_PREFIX.$sessionId, $lockTtl);
 
-            $lock->block(
-                Config::integer('omni.session_lock_wait'),
-            );
+            $lock->block($lockWait);
 
             try {
                 $stored = $this->read($sessionId);
