@@ -10,6 +10,7 @@ use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping\ReportMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
 final readonly class OmniReportGatewayAdapter implements ReportGateway
@@ -22,25 +23,26 @@ final readonly class OmniReportGatewayAdapter implements ReportGateway
 
     public function getReport(ReportQuery $query): ReportDTO
     {
-        $session = $this->sessionStore->get($query->sessionId);
+        return $this->sessionStore->withSession($query->sessionId, function (OmniSession $session) use ($query): ReportDTO {
+            $endpoint = '/report/get-report';
 
-        $endpoint = '/report/get-report';
+            $data = $this->httpClient->post(
+                session: $session,
+                endpoint: $endpoint,
+                data: [
+                    'month' => (string) $query->month,
+                    'year' => (string) $query->year,
+                    'activityTypeId' => null,
+                    'entityId' => null,
+                ],
+            );
 
-        $data = $this->httpClient->post(
-            session: $session,
-            endpoint: $endpoint,
-            data: [
-                'month' => (string) $query->month,
-                'year' => (string) $query->year,
-                'activityTypeId' => null,
-                'entityId' => null,
-            ],
-        );
-
-        return OmniResponseMapper::map(
-            $data,
-            $this->reportMapper->map(...),
-            $endpoint,
+            return OmniResponseMapper::map(
+                $data,
+                $this->reportMapper->map(...),
+                $endpoint,
+            );
+        },
         );
     }
 }

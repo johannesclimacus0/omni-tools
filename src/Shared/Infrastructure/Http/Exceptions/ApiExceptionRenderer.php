@@ -14,6 +14,7 @@ use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredExcept
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionBusyException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
@@ -52,6 +53,12 @@ final class ApiExceptionRenderer
                 'OMNI_UNAVAILABLE',
                 503,
             ),
+
+            $exception instanceof OmniSessionBusyException => self::error(
+                'Omni session is busy. Please try again.',
+                'OMNI_SESSION_BUSY',
+                503,
+            )->header('Retry-After', '1'),
 
             $exception instanceof OmniRequestException => self::error(
                 'Omni request failed.',

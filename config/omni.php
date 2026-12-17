@@ -14,4 +14,8 @@ return [
 
         'timeout' => (int) env('OMNI_HTTP_TIMEOUT', 30),
     ],
+
+    'session_lock_wait' => (int) env('OMNI_SESSION_LOCK_WAIT', 5),
+
+    'session_lock_ttl' => (int) env('OMNI_SESSION_LOCK_TTL', 90),
 ];

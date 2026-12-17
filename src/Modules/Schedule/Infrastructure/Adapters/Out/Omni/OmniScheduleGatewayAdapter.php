@@ -27,8 +27,6 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
     /** @return list<ScheduleItemDTO> */
     public function getSchedule(ScheduleQuery $query): array
     {
-        $session = $this->sessionStore->get($query->sessionId);
-
         $now = CarbonImmutable::now($query->from->getTimezone());
 
         $weeks = $this->weekOffsetCalculator->calculate($query->from, $query->to, $now);
@@ -36,7 +34,10 @@ final readonly class OmniScheduleGatewayAdapter implements ScheduleGateway
         $items = [];
 
         foreach ($weeks as $week) {
-            $items = array_merge($items, $this->fetchWeek($session, $week));
+            $items = array_merge($items, $this->sessionStore->withSession(
+                $query->sessionId,
+                fn (OmniSession $session): array => $this->fetchWeek($session, $week),
+            ));
         }
 
         $items = $this->filterByDate($items, $query);

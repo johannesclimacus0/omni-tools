@@ -11,6 +11,7 @@ use OmniTools\Modules\Homework\Application\Queries\HomeworkQuery;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni\Mapping\HomeworkMapper;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 use OmniTools\Shared\Infrastructure\Omni\Session\RedisOmniSessionStore;
 
 final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
@@ -24,51 +25,53 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
     /** @return list<HomeworkTaskDTO> */
     public function getHomework(HomeworkQuery $query): array
     {
-        $session = $this->sessionStore->get($query->sessionId);
+        return $this->sessionStore->withSession($query->sessionId, function (OmniSession $session) use ($query): array {
+            $endpoint = '/homework/get-homeworks';
 
-        $endpoint = '/homework/get-homeworks';
+            $data = $this->httpClient->post(
+                session: $session,
+                endpoint: $endpoint,
+                data: [
+                    'id_tgroups' => (string) $query->groupId,
+                    'id_spec' => (string) $query->subjectId,
+                    'source' => '1',
+                    'id_base_spec' => null,
+                    'limit' => $query->limit,
+                    'offset' => $query->offset,
+                    'type' => 0,
+                    'month' => '',
+                    'year' => '',
+                    'transferred' => false,
+                ],
+            );
 
-        $data = $this->httpClient->post(
-            session: $session,
-            endpoint: $endpoint,
-            data: [
-                'id_tgroups' => (string) $query->groupId,
-                'id_spec' => (string) $query->subjectId,
-                'source' => '1',
-                'id_base_spec' => null,
-                'limit' => $query->limit,
-                'offset' => $query->offset,
-                'type' => 0,
-                'month' => '',
-                'year' => '',
-                'transferred' => false,
-            ],
-        );
-
-        return OmniResponseMapper::map(
-            $data,
-            $this->mapper->mapHomeworks(...),
-            $endpoint,
+            return OmniResponseMapper::map(
+                $data,
+                $this->mapper->mapHomeworks(...),
+                $endpoint,
+            );
+        },
         );
     }
 
     /** @return list<NewHomeworkDTO> */
     public function getNewHomeworks(string $sessionId): array
     {
-        $session = $this->sessionStore->get($sessionId);
+        return $this->sessionStore->withSession($sessionId, function (OmniSession $session): array {
+            $endpoint = '/homework/get-new-homeworks';
 
-        $endpoint = '/homework/get-new-homeworks';
+            $data = $this->httpClient->postEmpty(
+                session: $session,
+                endpoint: $endpoint,
+                withCsrf: false,
+            );
 
-        $data = $this->httpClient->postEmpty(
-            session: $session,
-            endpoint: $endpoint,
-            withCsrf: false,
-        );
-
-        return OmniResponseMapper::map(
-            $data,
-            $this->mapper->mapNewHomeworks(...),
-            $endpoint,
+            return OmniResponseMapper::map(
+                $data,
+                $this->mapper->mapNewHomeworks(...),
+                $endpoint,
+            );
+        },
         );
     }
 }

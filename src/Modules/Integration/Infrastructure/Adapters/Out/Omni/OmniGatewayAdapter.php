@@ -37,9 +37,10 @@ final readonly class OmniGatewayAdapter implements OmniGateway
 
     public function getProfile(string $sessionId): TeacherProfileDTO
     {
-        $session = $this->sessionStore->get($sessionId);
-
-        return $this->fetchProfile($session);
+        return $this->sessionStore->withSession(
+            $sessionId,
+            $this->fetchProfile(...),
+        );
     }
 
     public function disconnect(string $sessionId): void
