@@ -9,6 +9,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
+use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
+use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
 use OmniTools\Shared\Infrastructure\Http\Middleware\EnsureOmniConnected;
@@ -47,8 +49,6 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(ApiExceptionRenderer::renderOmni(...));
 
-        $exceptions->render(ApiExceptionRenderer::renderConnection(...));
-
         $exceptions->render(ApiExceptionRenderer::renderInvalidQuery(...));
 
         $exceptions->render(
@@ -61,6 +61,34 @@ return Application::configure(basePath: dirname(__DIR__))
                     $exception->getMessage(),
                     'HOMEWORK_EXPORT_FAILED',
                     422,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (ArchiveException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'Failed to create archive.',
+                    'ARCHIVE_FAILED',
+                    500,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (TemporaryFileException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'Failed to process temporary file.',
+                    'TEMPORARY_FILE_FAILED',
+                    500,
                 );
             },
         );

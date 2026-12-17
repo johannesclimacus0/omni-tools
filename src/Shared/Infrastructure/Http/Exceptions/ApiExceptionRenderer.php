@@ -12,6 +12,7 @@ use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniFileDownloadException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionBusyException;
@@ -82,6 +83,12 @@ final class ApiExceptionRenderer
                 'HTTP session is required.',
                 'OMNI_SESSION_REQUIRED',
                 400,
+            ),
+
+            $exception instanceof OmniFileDownloadException => self::error(
+                'Failed to download file from Omni.',
+                'OMNI_FILE_DOWNLOAD_FAILED',
+                502,
             ),
 
             default => self::error(

@@ -9,6 +9,9 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use OmniTools\Modules\Homework\Application\DTO\DownloadedFileDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
+use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniFileDownloadException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use Psr\Http\Message\StreamInterface;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
@@ -24,20 +27,29 @@ final class OmniFileDownloader implements FileDownloader
 
     public function download(string $url): DownloadedFileDTO
     {
+        try {
+            return $this->downloadFile($url);
+        } catch (ConnectionException) {
+            throw new OmniRequestException('Download homework file');
+        }
+    }
+
+    private function downloadFile(string $url): DownloadedFileDTO
+    {
         $this->validateUrl($url, 'fs.top-academy.ru');
 
         $path = parse_url($url, PHP_URL_PATH);
 
         if (! is_string($path)) {
-            throw new RuntimeException('Invalid Omni file path.');
+            throw new OmniFileDownloadException('Invalid Omni file path.');
         }
 
         $redirectUrl = $this->resolveDownloadUrl($url);
 
-        $tempFilePath = tempnam(sys_get_temp_dir(), 'omni-homework-');
+        $tempFilePath = @tempnam(sys_get_temp_dir(), 'omni-homework-');
 
         if ($tempFilePath === false) {
-            throw new RuntimeException('Failed to create temporary file.');
+            throw new TemporaryFileException('Failed to create temporary file.');
         }
 
         try {
@@ -64,7 +76,7 @@ final class OmniFileDownloader implements FileDownloader
 
             try {
                 if ($response->status() !== 200) {
-                    throw new RuntimeException('Failed to download file.');
+                    throw new OmniFileDownloadException('Failed to download file.');
                 }
 
                 $expectedSize = $this->parseContentLength(
@@ -74,7 +86,7 @@ final class OmniFileDownloader implements FileDownloader
                 $size = $this->saveStream($stream, $tempFilePath);
 
                 if ($expectedSize !== null && $size !== $expectedSize) {
-                    throw new RuntimeException('Incomplete file download.');
+                    throw new OmniFileDownloadException('Incomplete file download.');
                 }
 
                 $filename = $this->extractFilename(
@@ -113,7 +125,7 @@ final class OmniFileDownloader implements FileDownloader
 
         try {
             if ($response->status() !== 302) {
-                throw new RuntimeException('Expected download redirect.');
+                throw new OmniFileDownloadException('Expected download redirect.');
             }
 
             $redirectUrl = $response->header('Location');
@@ -141,7 +153,7 @@ final class OmniFileDownloader implements FileDownloader
             || str_contains($url, '\\')
             || preg_match('/[\x00-\x20\x7F]/', $url) === 1
         ) {
-            throw new RuntimeException('Invalid download URL.');
+            throw new OmniFileDownloadException('Invalid download URL.');
         }
     }
 
@@ -163,7 +175,7 @@ final class OmniFileDownloader implements FileDownloader
         );
 
         if (! is_int($size)) {
-            throw new RuntimeException('File size must be an integer between 0 and '.self::MAX_FILE_SIZE.' bytes.');
+            throw new OmniFileDownloadException('File size must be an integer between 0 and '.self::MAX_FILE_SIZE.' bytes.');
         }
 
         return $size;
@@ -171,10 +183,10 @@ final class OmniFileDownloader implements FileDownloader
 
     private function saveStream(StreamInterface $stream, string $path): int
     {
-        $file = fopen($path, 'wb');
+        $file = @fopen($path, 'wb');
 
         if ($file === false) {
-            throw new RuntimeException('Failed to open temporary file.');
+            throw new TemporaryFileException('Failed to open temporary file.');
         }
 
         $size = 0;
@@ -183,13 +195,17 @@ final class OmniFileDownloader implements FileDownloader
         try {
             while (true) {
                 if (microtime(true) >= $deadline) {
-                    throw new RuntimeException('Download timed out.');
+                    throw new OmniFileDownloadException('Download timed out.');
                 }
 
-                $chunk = $stream->read(self::CHUNK_SIZE);
+                try {
+                    $chunk = $stream->read(self::CHUNK_SIZE);
+                } catch (RuntimeException) {
+                    throw new OmniFileDownloadException('Failed to read stream.');
+                }
 
                 if (microtime(true) >= $deadline) {
-                    throw new RuntimeException('Download timed out.');
+                    throw new OmniFileDownloadException('Download timed out.');
                 }
 
                 if ($chunk === '') {
@@ -197,18 +213,19 @@ final class OmniFileDownloader implements FileDownloader
                         break;
                     }
 
-                    throw new RuntimeException('Failed to read stream.');
+                    throw new OmniFileDownloadException('Failed to read stream.');
                 }
 
                 $length = strlen($chunk);
+
                 $size += $length;
 
                 if ($size > self::MAX_FILE_SIZE) {
-                    throw new RuntimeException('File size limit exceeded.');
+                    throw new OmniFileDownloadException('File size limit exceeded.');
                 }
 
-                if (fwrite($file, $chunk) !== $length) {
-                    throw new RuntimeException('Failed to write file.');
+                if (@fwrite($file, $chunk) !== $length) {
+                    throw new TemporaryFileException('Failed to write file.');
                 }
             }
 
