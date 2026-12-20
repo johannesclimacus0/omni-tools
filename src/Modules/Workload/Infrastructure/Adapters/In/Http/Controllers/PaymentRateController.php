@@ -7,6 +7,7 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Support\AuthenticatedUserResolver;
 use OmniTools\Modules\Workload\Application\Commands\CreatePaymentRateCommand;
 use OmniTools\Modules\Workload\Application\Commands\DeletePaymentRateCommand;
 use OmniTools\Modules\Workload\Application\Commands\UpdatePaymentRateCommand;
@@ -26,7 +27,7 @@ final class PaymentRateController
     public function index(Request $request, GetPaymentRates $getPaymentRates): JsonResponse
     {
         $rates = $getPaymentRates->execute(
-            new GetPaymentRatesQuery(PaymentRateHttpContext::userId($request)),
+            new GetPaymentRatesQuery(userId: AuthenticatedUserResolver::requireId($request)),
         );
 
         return PaymentRateResource::collection($rates)
@@ -38,8 +39,8 @@ final class PaymentRateController
     {
         $rate = $getPaymentRate->execute(
             new GetPaymentRateQuery(
-                PaymentRateHttpContext::userId($request),
-                PaymentRateHttpContext::rateId($id),
+                userId: AuthenticatedUserResolver::requireId($request),
+                id: PaymentRateHttpContext::rateId($id),
             ),
         );
 
@@ -52,7 +53,7 @@ final class PaymentRateController
     {
         $rate = $createPaymentRate->execute(
             new CreatePaymentRateCommand(
-                userId: PaymentRateHttpContext::userId($request),
+                userId: AuthenticatedUserResolver::requireId($request),
                 amount: $request->money(),
                 unit: $request->unit(),
                 effectiveFrom: $request->effectiveFrom(),
@@ -75,7 +76,7 @@ final class PaymentRateController
     ): JsonResponse {
         $rate = $updatePaymentRate->execute(
             new UpdatePaymentRateCommand(
-                userId: PaymentRateHttpContext::userId($request),
+                userId: AuthenticatedUserResolver::requireId($request),
                 id: PaymentRateHttpContext::rateId($id),
                 amount: $request->money(),
                 unit: $request->unit(),
@@ -92,7 +93,7 @@ final class PaymentRateController
     {
         $deletePaymentRate->execute(
             new DeletePaymentRateCommand(
-                userId: PaymentRateHttpContext::userId($request),
+                userId: AuthenticatedUserResolver::requireId($request),
                 id: PaymentRateHttpContext::rateId($id),
             ),
         );
