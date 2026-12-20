@@ -14,6 +14,7 @@ use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
 use OmniTools\Modules\Workload\Application\Exceptions\MissingPaymentRateException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
+use OmniTools\Modules\Workload\Application\Exceptions\SalaryCalculationNotFoundException;
 use OmniTools\Modules\Workload\Application\Exceptions\SalaryCalculationOverflowException;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
@@ -126,6 +127,20 @@ return Application::configure(basePath: dirname(__DIR__))
         );
 
         $exceptions->render(
+            static function (SalaryCalculationNotFoundException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('salary-calculations.*')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'Salary calculation not found.',
+                    'SALARY_CALCULATION_NOT_FOUND',
+                    404,
+                );
+            },
+        );
+
+        $exceptions->render(
             static function (PaymentRateConflictException $exception, Request $request): ?JsonResponse {
                 if (! $request->routeIs('payment-rates.*')) {
                     return null;
@@ -161,6 +176,7 @@ return Application::configure(basePath: dirname(__DIR__))
             OmniConnectionRequiredException::class,
             OmniSessionRequiredException::class,
             PaymentRateNotFoundException::class,
+            SalaryCalculationNotFoundException::class,
             PaymentRateConflictException::class,
             MissingPaymentRateException::class,
         ]);

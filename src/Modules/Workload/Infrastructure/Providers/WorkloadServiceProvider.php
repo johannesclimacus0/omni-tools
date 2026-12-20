@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 use OmniTools\Modules\Workload\Application\DTO\PaymentRateDTO;
+use OmniTools\Modules\Workload\Application\DTO\SavedSalaryCalculationDTO;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateAndSaveHistoricalSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateAndSaveSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateHistoricalSalary;
@@ -47,6 +48,7 @@ use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentSalaryCalculationRepository;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentWorkloadPreferencesRepository;
 use OmniTools\Modules\Workload\Infrastructure\Authorization\Policies\PaymentRatePolicy;
+use OmniTools\Modules\Workload\Infrastructure\Authorization\Policies\SalaryCalculationPolicy;
 
 final class WorkloadServiceProvider extends ServiceProvider
 {
@@ -75,6 +77,7 @@ final class WorkloadServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(SavedSalaryCalculationDTO::class, SalaryCalculationPolicy::class);
         Gate::policy(PaymentRateDTO::class, PaymentRatePolicy::class);
         Gate::define('workload.salary.historical', static fn (User $user): bool => true);
     }
