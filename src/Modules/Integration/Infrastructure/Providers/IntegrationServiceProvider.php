@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Infrastructure\Providers;
 
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
@@ -13,6 +16,7 @@ use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
+use OmniTools\Modules\Integration\Infrastructure\Listeners\DisconnectOmniOnAuthChanged;
 
 final class IntegrationServiceProvider extends ServiceProvider
 {
@@ -22,5 +26,12 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->app->bind(ConnectOmni::class, ConnectOmniHandler::class);
         $this->app->bind(GetOmniProfile::class, GetOmniProfileHandler::class);
         $this->app->bind(DisconnectOmni::class, DisconnectOmniHandler::class);
+    }
+
+    public function boot(): void
+    {
+        Event::listen(Login::class, DisconnectOmniOnAuthChanged::class);
+
+        Event::listen(Logout::class, DisconnectOmniOnAuthChanged::class);
     }
 }

@@ -20,10 +20,10 @@ final readonly class DisconnectOmniController
         $sessionId = OmniSessionResolver::find($request);
 
         if ($sessionId !== null) {
+            OmniSessionResolver::detach($request);
+
             $this->disconnectOmni->execute($sessionId);
         }
-
-        OmniSessionResolver::forget($request);
 
         return response()->noContent();
     }

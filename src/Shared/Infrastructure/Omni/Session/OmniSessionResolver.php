@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace OmniTools\Shared\Infrastructure\Omni\Session;
 
 use Illuminate\Http\Request;
+use LogicException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionRequiredException;
 
 final class OmniSessionResolver
 {
     private const string SESSION_KEY = 'omni.session_id';
+
+    private const string OWNER_KEY = 'omni.owner_id';
 
     private function __construct() {}
 
@@ -27,11 +30,23 @@ final class OmniSessionResolver
             return null;
         }
 
-        $sessionId = $request->session()->get(self::SESSION_KEY);
+        $ownerId = self::resolveOwnerId($request);
 
-        return is_string($sessionId) && trim($sessionId) !== ''
-            ? $sessionId
-            : null;
+        $session = $request->session();
+
+        $sessionId = $session->get(self::SESSION_KEY);
+
+        if (! is_string($sessionId) || trim($sessionId) === '') {
+            return null;
+        }
+
+        if (! $session->exists(self::OWNER_KEY) || $session->get(self::OWNER_KEY) !== $ownerId) {
+            self::forget($request);
+
+            return null;
+        }
+
+        return $sessionId;
     }
 
     public static function requireId(Request $request): string
@@ -44,17 +59,59 @@ final class OmniSessionResolver
     {
         self::ensureAvailable($request);
 
+        $ownerId = self::resolveOwnerId($request);
+
         $session = $request->session();
 
         $session->regenerate(true);
 
-        $session->put(self::SESSION_KEY, $sessionId);
+        $session->put([
+            self::SESSION_KEY => $sessionId,
+            self::OWNER_KEY => $ownerId,
+        ]);
+    }
+
+    public static function detach(Request $request): ?string
+    {
+        if (! $request->hasSession()) {
+            return null;
+        }
+
+        $session = $request->session();
+
+        $sessionId = $session->pull(self::SESSION_KEY);
+
+        $session->forget(self::OWNER_KEY);
+
+        return is_string($sessionId) && trim($sessionId) !== ''
+            ? $sessionId
+            : null;
     }
 
     public static function forget(Request $request): void
     {
         if ($request->hasSession()) {
-            $request->session()->forget(self::SESSION_KEY);
+            $request->session()->forget([
+                self::SESSION_KEY,
+                self::OWNER_KEY,
+            ]);
         }
+    }
+
+    private static function resolveOwnerId(Request $request): ?int
+    {
+        $user = $request->user('web');
+
+        if ($user === null) {
+            return null;
+        }
+
+        $id = $user->getAuthIdentifier();
+
+        if (! is_int($id) || $id <= 0) {
+            throw new LogicException('Invalid authenticated user identifier.');
+        }
+
+        return $id;
     }
 }
