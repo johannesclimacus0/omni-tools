@@ -1,7 +1,7 @@
 <?php
 
-use App\Models\User;
 use Laravel\Fortify\Features;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {

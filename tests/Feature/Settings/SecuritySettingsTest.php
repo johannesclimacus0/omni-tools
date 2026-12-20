@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 test('authenticated verified users can fetch security settings', function () {
     $user = User::factory()->create();

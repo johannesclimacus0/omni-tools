@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api\Settings;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Api\Settings;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-class PreferencesController extends Controller
+class PreferencesController
 {
     public function show(Request $request): JsonResponse
     {

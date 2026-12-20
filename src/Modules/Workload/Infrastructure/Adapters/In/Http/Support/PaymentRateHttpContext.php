@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Support;
 
-use App\Models\User;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\Request;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
 
 final class PaymentRateHttpContext

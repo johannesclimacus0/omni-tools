@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -28,6 +29,7 @@ use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\
  * @property Carbon|null $updated_at
  * @property string $timezone
  */
+#[UseFactory(UserFactory::class)]
 #[Fillable(['name', 'email', 'password', 'timezone'])]
 #[Hidden([
     'password',

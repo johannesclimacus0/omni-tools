@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 test('verified users can read their time zone', function () {
     $user = User::factory()->create(['timezone' => 'Australia/Sydney']);

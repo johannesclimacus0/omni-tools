@@ -1,11 +1,10 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 
-class SpaController extends Controller
+class SpaController
 {
     /**
      * Serve the Blade SPA shell for browser routes.

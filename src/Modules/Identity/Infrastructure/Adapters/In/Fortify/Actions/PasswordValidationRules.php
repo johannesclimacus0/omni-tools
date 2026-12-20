@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Actions\Fortify;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Validation\Rules\Password;

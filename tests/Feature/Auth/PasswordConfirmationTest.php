@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 test('confirm password spa shell can be rendered for authenticated users', function () {
     $user = User::factory()->create();

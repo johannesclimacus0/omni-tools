@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 test('unauthenticated users cannot access the current user endpoint', function () {
     $response = $this->getJson('/api/v1/user');
