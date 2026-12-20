@@ -15,9 +15,12 @@ use OmniTools\Modules\Workload\Application\Ports\In\DeletePaymentRate;
 use OmniTools\Modules\Workload\Application\Ports\In\GetPaymentRate;
 use OmniTools\Modules\Workload\Application\Ports\In\GetPaymentRates;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
+use OmniTools\Modules\Workload\Application\Ports\In\GetWorkloadPreferences;
 use OmniTools\Modules\Workload\Application\Ports\In\UpdatePaymentRate;
+use OmniTools\Modules\Workload\Application\Ports\In\UpdateWorkloadPreferences;
 use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\Ports\Out\WorkloadPreferencesRepository;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateHistoricalSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CreatePaymentRateHandler;
@@ -25,9 +28,12 @@ use OmniTools\Modules\Workload\Application\UseCases\DeletePaymentRateHandler;
 use OmniTools\Modules\Workload\Application\UseCases\GetPaymentRateHandler;
 use OmniTools\Modules\Workload\Application\UseCases\GetPaymentRatesHandler;
 use OmniTools\Modules\Workload\Application\UseCases\GetReportHandler;
+use OmniTools\Modules\Workload\Application\UseCases\GetWorkloadPreferencesHandler;
 use OmniTools\Modules\Workload\Application\UseCases\UpdatePaymentRateHandler;
+use OmniTools\Modules\Workload\Application\UseCases\UpdateWorkloadPreferencesHandler;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentPaymentRateRepository;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentWorkloadPreferencesRepository;
 use OmniTools\Modules\Workload\Infrastructure\Authorization\Policies\PaymentRatePolicy;
 
 final class WorkloadServiceProvider extends ServiceProvider
@@ -44,6 +50,9 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(GetPaymentRate::class, GetPaymentRateHandler::class);
         $this->app->bind(GetPaymentRates::class, GetPaymentRatesHandler::class);
         $this->app->bind(CalculateHistoricalSalary::class, CalculateHistoricalSalaryHandler::class);
+        $this->app->bind(WorkloadPreferencesRepository::class, EloquentWorkloadPreferencesRepository::class);
+        $this->app->bind(GetWorkloadPreferences::class, GetWorkloadPreferencesHandler::class);
+        $this->app->bind(UpdateWorkloadPreferences::class, UpdateWorkloadPreferencesHandler::class);
     }
 
     public function boot(): void
