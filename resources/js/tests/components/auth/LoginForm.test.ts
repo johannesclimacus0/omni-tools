@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import LoginForm from '@/components/auth/LoginForm.vue';
-import { useForm } from '@/composables/useForm';
+import LoginForm from '@/modules/identity/components/auth/LoginForm.vue';
+import { useForm } from '@/shared/composables/useForm';
 
 describe('LoginForm', () => {
     it('updates form data and emits submit', async () => {

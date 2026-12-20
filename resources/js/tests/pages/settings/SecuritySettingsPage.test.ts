@@ -2,20 +2,20 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, h, nextTick } from 'vue';
 import { RouterView } from 'vue-router';
-import AuthBootstrap from '@/auth/AuthBootstrap.vue';
-import { useAuthStore } from '@/stores/auth/index';
-import SecuritySettingsPage from '@/pages/settings/SecuritySettingsPage.vue';
+import AuthBootstrap from '@/modules/identity/components/session/AuthBootstrap.vue';
+import { useAuthStore } from '@/modules/identity/stores/auth/index';
+import SecuritySettingsPage from '@/modules/identity/pages/settings/SecuritySettingsPage.vue';
 import { createSpaTestRouter } from '../../helpers/create-test-router';
-import type { User } from '@/types';
+import type { User } from '@/modules/identity/types/auth/index';
 
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: {
         fetchCurrentUser: vi.fn(),
         logout: vi.fn(),
     },
 }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: {
         fetchPasswordConfirmationStatus: vi.fn(),
         fetchSecuritySettings: vi.fn(),
@@ -25,7 +25,7 @@ vi.mock('@/services/settings/SettingsService', () => ({
     },
 }));
 
-vi.mock('@/services/auth/TwoFactorService', () => ({
+vi.mock('@/modules/identity/api/TwoFactorService', () => ({
     twoFactorService: {
         enableTwoFactor: vi.fn(),
         disableTwoFactor: vi.fn(),
@@ -37,9 +37,9 @@ vi.mock('@/services/auth/TwoFactorService', () => ({
     },
 }));
 
-import { authService } from '@/services/auth/AuthService';
-import { settingsService } from '@/services/settings/SettingsService';
-import { twoFactorService } from '@/services/auth/TwoFactorService';
+import { authService } from '@/modules/identity/api/AuthService';
+import { settingsService } from '@/modules/identity/api/SettingsService';
+import { twoFactorService } from '@/modules/identity/api/TwoFactorService';
 
 const mockedFetchCurrentUser = vi.spyOn(authService, 'fetchCurrentUser');
 const mockedFetchPasswordConfirmationStatus = vi.spyOn(

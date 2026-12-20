@@ -1,14 +1,21 @@
 import { describe, expectTypeOf, it } from 'vite-plus/test';
-import type { AuthStatus, User } from '@/types/auth/index';
-import type { AuthStatusResponse, LoginResult, UserResponse } from '@/types/auth/service';
-import type { PasswordConfirmationStatus } from '@/types/auth/session';
-import type { TwoFactorConfigContent, TwoFactorQrCode } from '@/types/auth/two-factor';
-import type { FormErrors, FormState } from '@/types/forms';
-import type { AuthSessionHandlers, RequestConfigWithAuthMeta } from '@/http/types';
-import type { MaybeWrapped } from '@/types/settings/api';
-import type { SettingsPageKey } from '@/types/settings/navigation';
-import type { UserPreferences } from '@/types/settings/preferences';
-import type { SecuritySettings } from '@/types/settings/security';
+import type { AuthStatus, User } from '@/modules/identity/types/auth/index';
+import type {
+    AuthStatusResponse,
+    LoginResult,
+    UserResponse,
+} from '@/modules/identity/types/auth/service';
+import type { PasswordConfirmationStatus } from '@/modules/identity/types/auth/session';
+import type {
+    TwoFactorConfigContent,
+    TwoFactorQrCode,
+} from '@/modules/identity/types/auth/two-factor';
+import type { FormErrors, FormState } from '@/shared/types/forms';
+import type { AuthSessionHandlers, RequestConfigWithAuthMeta } from '@/shared/api/types';
+import type { MaybeWrapped } from '@/modules/identity/types/settings/api';
+import type { SettingsPageKey } from '@/modules/identity/types/settings/navigation';
+import type { UserPreferences } from '@/modules/identity/types/settings/preferences';
+import type { SecuritySettings } from '@/modules/identity/types/settings/security';
 
 describe('frontend public types', () => {
     it('exports the domain and infrastructure types from dedicated modules', () => {

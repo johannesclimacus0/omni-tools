@@ -1,4 +1,4 @@
-import { router } from '@/router';
+import { router } from '@/app/router/index';
 import { describe, expect, it } from 'vite-plus/test';
 
 describe('vue router architecture', () => {

@@ -65,6 +65,64 @@ export default defineConfig({
         },
     },
     lint: {
+        overrides: [
+            {
+                files: ['resources/js/shared/**/*.{ts,vue}'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: [
+                                        '@/app',
+                                        '@/app/**',
+                                        '@/modules',
+                                        '@/modules/**',
+                                        '**/app/**',
+                                        '**/modules/**',
+                                    ],
+                                    message:
+                                        'Shared code cannot depend on the app or business modules.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                files: ['resources/js/modules/**/*.{ts,vue}'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: ['@/app', '@/app/**', '**/app/**'],
+                                    message: 'Business modules cannot depend on the app.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+            {
+                files: ['resources/js/app.ts', 'resources/js/app/**/*.{ts,vue}'],
+                rules: {
+                    'no-restricted-imports': [
+                        'error',
+                        {
+                            patterns: [
+                                {
+                                    group: ['@/modules/*/**', '**/modules/*/**'],
+                                    message: 'Import from the public module interface.',
+                                },
+                            ],
+                        },
+                    ],
+                },
+            },
+        ],
         ignorePatterns: [
             'vendor/**',
             'node_modules/**',
@@ -84,12 +142,7 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: 'css',
-        ignorePatterns: [
-            '.github/**',
-            'composer.json',
-            'resources/views/mail/*',
-            'resources/js/router/index.ts',
-        ],
+        ignorePatterns: ['.github/**', 'composer.json', 'resources/views/mail/*'],
         sortTailwindcss: {
             entryPoint: 'resources/css/app.css',
         },

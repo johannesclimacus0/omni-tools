@@ -2,20 +2,20 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent } from 'vue';
 import { RouterView } from 'vue-router';
-import AuthBootstrap from '@/auth/AuthBootstrap.vue';
-import DashboardPage from '@/pages/DashboardPage.vue';
-import AppShell from '@/layouts/AppShell.vue';
+import AuthBootstrap from '@/modules/identity/components/session/AuthBootstrap.vue';
+import DashboardPage from '@/app/pages/DashboardPage.vue';
+import AppShell from '@/app/layouts/AppShell.vue';
 import { createSpaTestRouter } from '../helpers/create-test-router';
-import type { User } from '@/types';
+import type { User } from '@/modules/identity/types/auth/index';
 
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: {
         fetchCurrentUser: vi.fn(),
         logout: vi.fn(),
     },
 }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: {
         updateProfile: vi.fn(),
         updatePassword: vi.fn(),
@@ -25,8 +25,8 @@ vi.mock('@/services/settings/SettingsService', () => ({
     },
 }));
 
-import { authService } from '@/services/auth/AuthService';
-import { settingsService } from '@/services/settings/SettingsService';
+import { authService } from '@/modules/identity/api/AuthService';
+import { settingsService } from '@/modules/identity/api/SettingsService';
 
 const mockedFetchCurrentUser = vi.spyOn(authService, 'fetchCurrentUser');
 

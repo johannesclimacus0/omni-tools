@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import AuthSubmitButton from '@/components/auth/AuthSubmitButton.vue';
+import AuthSubmitButton from '@/modules/identity/components/auth/AuthSubmitButton.vue';
 
 describe('AuthSubmitButton', () => {
     it('shows the label and disables itself while submitting', () => {

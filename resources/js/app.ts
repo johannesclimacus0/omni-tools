@@ -1,5 +1,5 @@
-import App from '@/App.vue';
-import { router } from '@/router';
+import App from '@/app/App.vue';
+import { router } from '@/app/router/index';
 import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 import { configureEcho } from '@laravel/echo-vue';

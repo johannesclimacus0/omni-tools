@@ -1,17 +1,17 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import ProfileDetailsForm from '@/components/settings/ProfileDetailsForm.vue';
-import type { User } from '@/types/auth';
+import ProfileDetailsForm from '@/modules/identity/components/settings/ProfileDetailsForm.vue';
+import type { User } from '@/modules/identity/types/auth';
 
 const { updateProfile, resendVerificationEmail } = vi.hoisted(() => ({
     updateProfile: vi.fn(),
     resendVerificationEmail: vi.fn(),
 }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: { updateProfile },
 }));
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: { resendVerificationEmail },
 }));
 

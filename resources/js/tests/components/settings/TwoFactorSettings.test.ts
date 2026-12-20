@@ -1,8 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createMemoryHistory, createRouter } from 'vue-router';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import TwoFactorSettings from '@/components/settings/TwoFactorSettings.vue';
-import type { SecuritySettings } from '@/types/settings/security';
+import TwoFactorSettings from '@/modules/identity/components/settings/TwoFactorSettings.vue';
+import type { SecuritySettings } from '@/modules/identity/types/settings/security';
 
 const {
     enableTwoFactor,
@@ -22,7 +22,7 @@ const {
     regenerateRecoveryCodes: vi.fn(),
 }));
 
-vi.mock('@/services/auth/TwoFactorService', () => ({
+vi.mock('@/modules/identity/api/TwoFactorService', () => ({
     twoFactorService: {
         enableTwoFactor,
         confirmTwoFactor,

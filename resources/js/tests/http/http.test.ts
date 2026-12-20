@@ -1,4 +1,4 @@
-import { normalizeApiError, isRequestAborted } from '@/http/http';
+import { normalizeApiError, isRequestAborted } from '@/shared/api/http';
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { describe, expect, it } from 'vite-plus/test';
 

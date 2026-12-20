@@ -2,11 +2,11 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent, nextTick } from 'vue';
 import { RouterView } from 'vue-router';
-import AuthBootstrap from '@/auth/AuthBootstrap.vue';
-import LoginPage from '@/pages/auth/LoginPage.vue';
+import AuthBootstrap from '@/modules/identity/components/session/AuthBootstrap.vue';
+import LoginPage from '@/modules/identity/pages/auth/LoginPage.vue';
 import { createSpaTestRouter } from '../../helpers/create-test-router';
 
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: {
         fetchCurrentUser: vi.fn(),
         login: vi.fn(),
@@ -20,7 +20,7 @@ vi.mock('@/services/auth/AuthService', () => ({
     },
 }));
 
-import { authService } from '@/services/auth/AuthService';
+import { authService } from '@/modules/identity/api/AuthService';
 
 const mockedFetchCurrentUser = vi.spyOn(authService, 'fetchCurrentUser');
 const mockedLogin = vi.spyOn(authService, 'login');

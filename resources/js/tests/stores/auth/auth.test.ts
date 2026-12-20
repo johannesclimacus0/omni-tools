@@ -1,10 +1,10 @@
-import { authService } from '@/services/auth/AuthService';
-import { useAuthStore } from '@/stores/auth/index';
+import { authService } from '@/modules/identity/api/AuthService';
+import { useAuthStore } from '@/modules/identity/stores/auth/index';
 import { createPinia, setActivePinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { flushPromises } from '@vue/test-utils';
 
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: {
         fetchCurrentUser: vi.fn(),
         logout: vi.fn(),

@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import FormFieldError from '@/components/shared/FormFieldError.vue';
-import FormStatusMessage from '@/components/shared/FormStatusMessage.vue';
+import FormFieldError from '@/shared/components/FormFieldError.vue';
+import FormStatusMessage from '@/shared/components/FormStatusMessage.vue';
 
 describe('form feedback components', () => {
     it('renders an accessible field error and optional id', () => {

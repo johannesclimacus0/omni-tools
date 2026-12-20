@@ -1,10 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import PasswordUpdateForm from '@/components/settings/PasswordUpdateForm.vue';
+import PasswordUpdateForm from '@/modules/identity/components/settings/PasswordUpdateForm.vue';
 
 const { updatePassword } = vi.hoisted(() => ({ updatePassword: vi.fn() }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: { updatePassword },
 }));
 
