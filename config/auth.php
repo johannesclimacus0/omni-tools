@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\User;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 return [
 

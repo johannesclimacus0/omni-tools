@@ -1,14 +1,13 @@
 <?php
 
-namespace App\Http\Controllers\Api\Settings;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Api\Settings;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
 
-class SecurityController extends Controller
+class SecurityController
 {
     /**
      * Return security settings state for the SPA settings page.

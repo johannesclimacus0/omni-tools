@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Actions\Fortify;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions;
 
-use App\Models\User;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Contracts\UpdatesUserPasswords;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 class UpdateUserPassword implements UpdatesUserPasswords
 {

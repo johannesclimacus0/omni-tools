@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Web;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Web;
 
-use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Laravel\Fortify\Http\Requests\TwoFactorLoginRequest;
 
-class TwoFactorChallengeSpaController extends Controller
+class TwoFactorChallengeSpaController
 {
     /**
      * Serve the SPA challenge shell only when Fortify has a pending login.

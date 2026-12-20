@@ -1,11 +1,7 @@
 <?php
 
-namespace App\Providers;
+namespace OmniTools\Modules\Identity\Infrastructure\Providers;
 
-use App\Actions\Fortify\CreateNewUser;
-use App\Actions\Fortify\ResetUserPassword;
-use App\Actions\Fortify\UpdateUserPassword;
-use App\Actions\Fortify\UpdateUserProfileInformation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -13,6 +9,10 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Actions\RedirectIfTwoFactorAuthenticatable;
 use Laravel\Fortify\Fortify;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions\CreateNewUser;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions\ResetUserPassword;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions\UpdateUserPassword;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions\UpdateUserProfileInformation;
 
 class FortifyServiceProvider extends ServiceProvider
 {

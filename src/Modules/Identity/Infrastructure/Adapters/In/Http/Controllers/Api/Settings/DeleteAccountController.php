@@ -1,13 +1,12 @@
 <?php
 
-namespace App\Http\Controllers\Api\Settings;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Api\Settings;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\ProfileDeleteRequest;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Requests\ProfileDeleteRequest;
 
-class DeleteAccountController extends Controller
+class DeleteAccountController
 {
     /**
      * Delete the authenticated user's account and invalidate the session.

@@ -1,12 +1,11 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Controllers\Api;
 
-use App\Http\Controllers\Controller;
-use App\Http\Resources\UserResource;
 use Illuminate\Http\Request;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Resources\UserResource;
 
-class CurrentUserController extends Controller
+class CurrentUserController
 {
     /**
      * Return the authenticated user for SPA bootstrap and revalidation.

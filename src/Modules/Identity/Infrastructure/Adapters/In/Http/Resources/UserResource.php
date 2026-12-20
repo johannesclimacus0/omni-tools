@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Resources;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Resources;
 
-use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 
 /**
  * @mixin User

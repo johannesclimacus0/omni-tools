@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Http\Requests\Settings;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\In\Http\Requests;
 
-use App\Actions\Fortify\PasswordValidationRules;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\In\Fortify\Actions\PasswordValidationRules;
 
 class ProfileDeleteRequest extends FormRequest
 {
