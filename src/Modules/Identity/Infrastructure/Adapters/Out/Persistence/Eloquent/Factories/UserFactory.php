@@ -1,6 +1,6 @@
 <?php
 
-namespace Database\Factories;
+namespace OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
