@@ -28,6 +28,10 @@ Route::prefix('payment-rates')->name('payment-rates.')->middleware('auth:sanctum
     base_path('src/Modules/Workload/Infrastructure/Routes/payment-rates.php'),
 );
 
+Route::prefix('settings/workload')->name('settings.workload.')->middleware('auth:sanctum')->group(
+    base_path('src/Modules/Workload/Infrastructure/Routes/preferences.php'),
+);
+
 if (app()->isLocal()) {
     require __DIR__.'/debug.php';
 }
