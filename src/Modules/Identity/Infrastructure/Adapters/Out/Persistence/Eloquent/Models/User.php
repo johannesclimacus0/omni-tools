@@ -7,13 +7,11 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Laravel\Fortify\TwoFactorAuthenticatable;
-use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\Factories\UserFactory;
-use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\PaymentRateModel;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Factories\UserFactory;
 
 /**
  * @property int $id
@@ -54,11 +52,5 @@ class User extends Authenticatable implements MustVerifyEmail
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
-    }
-
-    /** @return HasMany<PaymentRateModel, $this> */
-    public function paymentRates(): HasMany
-    {
-        return $this->hasMany(PaymentRateModel::class);
     }
 }
