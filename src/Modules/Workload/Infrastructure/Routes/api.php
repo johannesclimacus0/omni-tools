@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Illuminate\Support\Facades\Route;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers\CalculateHistoricalSalaryController;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers\CalculateSalaryController;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers\ReportController;
 
@@ -10,3 +11,6 @@ Route::get('/', ReportController::class)
     ->name('workload.index');
 
 Route::post('/salary', CalculateSalaryController::class);
+
+Route::post('/salary/historical', CalculateHistoricalSalaryController::class)
+    ->middleware('auth:sanctum')->name('workload.salary.historical');

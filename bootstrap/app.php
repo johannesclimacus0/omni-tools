@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Modules\Workload\Application\Exceptions\MissingPaymentRateException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
 use OmniTools\Modules\Workload\Application\Exceptions\SalaryCalculationOverflowException;
@@ -138,6 +139,20 @@ return Application::configure(basePath: dirname(__DIR__))
             },
         );
 
+        $exceptions->render(
+            static function (MissingPaymentRateException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('workload.salary.historical')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    $exception->getMessage(),
+                    'MISSING_PAYMENT_RATE',
+                    422,
+                );
+            },
+        );
+
         $exceptions->dontReport([
             InvalidQueryException::class,
             HomeworkExportException::class,
@@ -147,5 +162,6 @@ return Application::configure(basePath: dirname(__DIR__))
             OmniSessionRequiredException::class,
             PaymentRateNotFoundException::class,
             PaymentRateConflictException::class,
+            MissingPaymentRateException::class,
         ]);
     })->create();
