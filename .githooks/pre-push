@@ -33,7 +33,16 @@ echo "building frontend:"
 npm run build
 
 echo "running project checks:"
-composer ci:check
+(
+    if [[ -z "${DB_HOST:-}" && -f .env && ! -f /.dockerenv ]]; then
+        db_host="$(php -r 'require "vendor/autoload.php"; echo Dotenv\Dotenv::parse(file_get_contents(".env"))["DB_HOST"] ?? "";')"
+        if [[ "$db_host" == pgsql ]]; then
+            export DB_HOST=127.0.0.1
+            export DB_PORT="${DB_PORT:-${FORWARD_DB_PORT:-$(php -r 'require "vendor/autoload.php"; echo Dotenv\Dotenv::parse(file_get_contents(".env"))["FORWARD_DB_PORT"] ?? "5432";')}}"
+        fi
+    fi
+    composer ci:check
+)
 
 echo "auditing dependencies:"
 composer audit --locked

@@ -76,9 +76,12 @@ jobs:
           npm run types:check
           npm run test
 
-      - name: Run PHP checks
+      - name: Run PHP static checks
         if: matrix.node == '22'
-        run: composer test
+        run: |
+          composer lint:check
+          composer types:check
+          composer architecture:check
 
   infrastructure:
     name: PostgreSQL / Redis / Compose
@@ -88,13 +91,13 @@ jobs:
       postgres:
         image: postgres:18-alpine
         env:
-          POSTGRES_DB: laravel
+          POSTGRES_DB: testing
           POSTGRES_USER: sail
           POSTGRES_PASSWORD: password
         ports:
           - 5432:5432
         options: >-
-          --health-cmd "pg_isready -U sail -d laravel"
+          --health-cmd "pg_isready -U sail -d testing"
           --health-interval 5s
           --health-timeout 5s
           --health-retries 10
@@ -116,9 +119,10 @@ jobs:
       DB_CONNECTION: pgsql
       DB_HOST: 127.0.0.1
       DB_PORT: 5432
-      DB_DATABASE: laravel
+      DB_DATABASE: testing
       DB_USERNAME: sail
       DB_PASSWORD: password
+      DB_URL: ""
 
       CACHE_STORE: redis
       QUEUE_CONNECTION: redis
@@ -155,7 +159,7 @@ jobs:
         run: docker compose config --quiet
 
       - name: Run PostgreSQL migrations
-        run: php artisan migrate:fresh --force
+        run: php artisan migrate --force
 
       - name: Verify infrastructure drivers
         run: >-
