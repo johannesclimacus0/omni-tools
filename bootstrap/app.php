@@ -156,7 +156,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(
             static function (MissingPaymentRateException $exception, Request $request): ?JsonResponse {
-                if (! $request->routeIs('workload.salary.historical')) {
+                if (! $request->routeIs('workload.salary.historical', 'workload.salary.historical.save')) {
                     return null;
                 }
 
