@@ -100,7 +100,7 @@ final class ApiExceptionRenderer
 
     public static function renderInvalidQuery(InvalidQueryException $exception, Request $request): ?JsonResponse
     {
-        if (! self::isOmniRequest($request)) {
+        if (! self::isApiRequest($request)) {
             return null;
         }
 
@@ -125,6 +125,13 @@ final class ApiExceptionRenderer
     public static function isOmniRequest(Request $request): bool
     {
         $prefix = trim(Config::string('app.api_prefix'), '/').'/omni';
+
+        return $request->is($prefix, $prefix.'/*');
+    }
+
+    public static function isApiRequest(Request $request): bool
+    {
+        $prefix = trim(Config::string('app.api_prefix'), '/');
 
         return $request->is($prefix, $prefix.'/*');
     }

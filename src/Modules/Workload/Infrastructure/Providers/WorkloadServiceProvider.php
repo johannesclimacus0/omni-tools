@@ -6,11 +6,23 @@ namespace OmniTools\Modules\Workload\Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
+use OmniTools\Modules\Workload\Application\Ports\In\CreatePaymentRate;
+use OmniTools\Modules\Workload\Application\Ports\In\DeletePaymentRate;
+use OmniTools\Modules\Workload\Application\Ports\In\GetPaymentRate;
+use OmniTools\Modules\Workload\Application\Ports\In\GetPaymentRates;
 use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
+use OmniTools\Modules\Workload\Application\Ports\In\UpdatePaymentRate;
+use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
+use OmniTools\Modules\Workload\Application\UseCases\CreatePaymentRateHandler;
+use OmniTools\Modules\Workload\Application\UseCases\DeletePaymentRateHandler;
+use OmniTools\Modules\Workload\Application\UseCases\GetPaymentRateHandler;
+use OmniTools\Modules\Workload\Application\UseCases\GetPaymentRatesHandler;
 use OmniTools\Modules\Workload\Application\UseCases\GetReportHandler;
+use OmniTools\Modules\Workload\Application\UseCases\UpdatePaymentRateHandler;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentPaymentRateRepository;
 
 final class WorkloadServiceProvider extends ServiceProvider
 {
@@ -19,5 +31,11 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(ReportGateway::class, OmniReportGatewayAdapter::class);
         $this->app->bind(GetReport::class, GetReportHandler::class);
         $this->app->bind(CalculateSalary::class, CalculateSalaryHandler::class);
+        $this->app->bind(PaymentRateRepository::class, EloquentPaymentRateRepository::class);
+        $this->app->bind(CreatePaymentRate::class, CreatePaymentRateHandler::class);
+        $this->app->bind(UpdatePaymentRate::class, UpdatePaymentRateHandler::class);
+        $this->app->bind(DeletePaymentRate::class, DeletePaymentRateHandler::class);
+        $this->app->bind(GetPaymentRate::class, GetPaymentRateHandler::class);
+        $this->app->bind(GetPaymentRates::class, GetPaymentRatesHandler::class);
     }
 }
