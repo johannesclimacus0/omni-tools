@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Workload\Infrastructure\Providers;
 
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
+use OmniTools\Modules\Workload\Application\DTO\PaymentRateDTO;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateHistoricalSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CreatePaymentRate;
@@ -25,6 +28,7 @@ use OmniTools\Modules\Workload\Application\UseCases\GetReportHandler;
 use OmniTools\Modules\Workload\Application\UseCases\UpdatePaymentRateHandler;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentPaymentRateRepository;
+use OmniTools\Modules\Workload\Infrastructure\Authorization\Policies\PaymentRatePolicy;
 
 final class WorkloadServiceProvider extends ServiceProvider
 {
@@ -40,5 +44,11 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(GetPaymentRate::class, GetPaymentRateHandler::class);
         $this->app->bind(GetPaymentRates::class, GetPaymentRatesHandler::class);
         $this->app->bind(CalculateHistoricalSalary::class, CalculateHistoricalSalaryHandler::class);
+    }
+
+    public function boot(): void
+    {
+        Gate::policy(PaymentRateDTO::class, PaymentRatePolicy::class);
+        Gate::define('workload.salary.historical', static fn (User $user): bool => true);
     }
 }

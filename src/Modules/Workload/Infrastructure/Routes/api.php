@@ -13,4 +13,6 @@ Route::get('/', ReportController::class)
 Route::post('/salary', CalculateSalaryController::class);
 
 Route::post('/salary/historical', CalculateHistoricalSalaryController::class)
-    ->middleware('auth:sanctum')->name('workload.salary.historical');
+    ->middleware('auth:sanctum')
+    ->can('workload.salary.historical')
+    ->name('workload.salary.historical');
