@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 use OmniTools\Modules\Workload\Application\DTO\PaymentRateDTO;
+use OmniTools\Modules\Workload\Application\Ports\In\CalculateAndSaveHistoricalSalary;
+use OmniTools\Modules\Workload\Application\Ports\In\CalculateAndSaveSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateHistoricalSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CreatePaymentRate;
@@ -22,6 +24,8 @@ use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
 use OmniTools\Modules\Workload\Application\Ports\Out\SalaryCalculationRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\WorkloadPreferencesRepository;
+use OmniTools\Modules\Workload\Application\UseCases\CalculateAndSaveHistoricalSalaryHandler;
+use OmniTools\Modules\Workload\Application\UseCases\CalculateAndSaveSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateHistoricalSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CreatePaymentRateHandler;
@@ -56,6 +60,8 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(GetWorkloadPreferences::class, GetWorkloadPreferencesHandler::class);
         $this->app->bind(UpdateWorkloadPreferences::class, UpdateWorkloadPreferencesHandler::class);
         $this->app->bind(SalaryCalculationRepository::class, EloquentSalaryCalculationRepository::class);
+        $this->app->bind(CalculateAndSaveSalary::class, CalculateAndSaveSalaryHandler::class);
+        $this->app->bind(CalculateAndSaveHistoricalSalary::class, CalculateAndSaveHistoricalSalaryHandler::class);
     }
 
     public function boot(): void
