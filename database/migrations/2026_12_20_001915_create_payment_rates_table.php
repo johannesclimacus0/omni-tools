@@ -25,11 +25,13 @@ return new class extends Migration
             $table->unique(['user_id', 'effective_from']);
         });
 
-        DB::statement(
-            'ALTER TABLE payment_rates
-            ADD CONSTRAINT payment_rates_amount_non_negative
-            CHECK (amount >=0)'
-        );
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement(
+                'ALTER TABLE payment_rates
+                ADD CONSTRAINT payment_rates_amount_non_negative
+                CHECK (amount >= 0)',
+            );
+        }
     }
 
     /**
