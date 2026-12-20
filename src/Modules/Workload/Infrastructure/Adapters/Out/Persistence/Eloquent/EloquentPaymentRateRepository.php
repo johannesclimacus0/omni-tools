@@ -6,9 +6,11 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Elo
 
 use DateTimeImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 use OmniTools\Modules\Workload\Application\DTO\PaymentRateDTO;
+use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
 use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Domain\Enums\CurrencyEnum;
 use OmniTools\Modules\Workload\Domain\Enums\PaymentUnitEnum;
@@ -127,8 +129,22 @@ final class EloquentPaymentRateRepository implements PaymentRateRepository
 
     private function persist(PaymentRateModel $model): PaymentRateDTO
     {
-        if (! $model->save()) {
-            throw new LogicException('Payment rate persistence was cancelled.');
+        try {
+            if (! $model->save()) {
+                throw new LogicException('Payment rate persistence was cancelled.');
+            }
+        } catch (UniqueConstraintViolationException $e) {
+            $detail = $e->errorInfo[2] ?? null;
+
+            if (
+                $e->errorInfo[0] !== '23505'
+                || ! is_string($detail)
+                || ! str_contains($detail, '"payment_rates_user_id_effective_from_unique"')
+            ) {
+                throw $e;
+            }
+
+            throw new PaymentRateConflictException('A payment rate already exists for this effective date.', previous: $e);
         }
 
         return $this->toDTO($model);
