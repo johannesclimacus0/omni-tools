@@ -17,14 +17,13 @@ abstract class TestCase extends BaseTestCase
         $app = parent::createApplication();
 
         if (! $app->environment('testing')) {
-            throw new RuntimeException('Tests must run in the testing environment.',);
+            throw new RuntimeException('Tests must run in the testing environment.');
         }
 
         $connection = $app->make(DatabaseManager::class)->connection();
 
-        if ($connection->getDriverName() !== 'pgsql' || $connection->getDatabaseName() !== 'testing')
-        {
-            throw new RuntimeException('Tests must use the dedicated PostgreSQL testing database.',);
+        if ($connection->getDriverName() !== 'pgsql' || $connection->getDatabaseName() !== 'testing') {
+            throw new RuntimeException('Tests must use the dedicated PostgreSQL testing database.');
         }
 
         return $app;
@@ -37,7 +36,8 @@ abstract class TestCase extends BaseTestCase
         $this->withoutVite();
     }
 
-    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void {
+    protected function skipUnlessFortifyHas(string $feature, ?string $message = null): void
+    {
         if (! Features::enabled($feature)) {
             $this->markTestSkipped(
                 $message ?? "Fortify feature [{$feature}] is not enabled.",
