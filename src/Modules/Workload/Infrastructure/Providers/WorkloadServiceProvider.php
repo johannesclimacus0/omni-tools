@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use OmniTools\Modules\Workload\Application\Ports\In\CalculateHistoricalSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateSalary;
 use OmniTools\Modules\Workload\Application\Ports\In\CreatePaymentRate;
 use OmniTools\Modules\Workload\Application\Ports\In\DeletePaymentRate;
@@ -14,6 +15,7 @@ use OmniTools\Modules\Workload\Application\Ports\In\GetReport;
 use OmniTools\Modules\Workload\Application\Ports\In\UpdatePaymentRate;
 use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\UseCases\CalculateHistoricalSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CreatePaymentRateHandler;
 use OmniTools\Modules\Workload\Application\UseCases\DeletePaymentRateHandler;
@@ -37,5 +39,6 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(DeletePaymentRate::class, DeletePaymentRateHandler::class);
         $this->app->bind(GetPaymentRate::class, GetPaymentRateHandler::class);
         $this->app->bind(GetPaymentRates::class, GetPaymentRatesHandler::class);
+        $this->app->bind(CalculateHistoricalSalary::class, CalculateHistoricalSalaryHandler::class);
     }
 }
