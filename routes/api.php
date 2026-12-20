@@ -41,6 +41,10 @@ Route::prefix('omni')->group(static function (): void {
     });
 });
 
+Route::prefix('payment-rates')->name('payment-rates.')->middleware('auth:sanctum')->group(
+    base_path('src/Modules/Workload/Infrastructure/Routes/payment-rates.php'),
+);
+
 if (app()->isLocal()) {
     require __DIR__.'/debug.php';
 }

@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
+use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
 use OmniTools\Modules\Workload\Application\Exceptions\SalaryCalculationOverflowException;
 use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 use OmniTools\Shared\Infrastructure\Http\Exceptions\ApiExceptionRenderer;
@@ -108,6 +110,34 @@ return Application::configure(basePath: dirname(__DIR__))
             },
         );
 
+        $exceptions->render(
+            static function (PaymentRateNotFoundException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('payment-rates.*')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'Payment rate not found.',
+                    'PAYMENT_RATE_NOT_FOUND',
+                    404,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (PaymentRateConflictException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('payment-rates.*')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    'A payment rate already exists for this effective date.',
+                    'PAYMENT_RATE_CONFLICT',
+                    409,
+                );
+            },
+        );
+
         $exceptions->dontReport([
             InvalidQueryException::class,
             HomeworkExportException::class,
@@ -115,5 +145,7 @@ return Application::configure(basePath: dirname(__DIR__))
             OmniSessionExpiredException::class,
             OmniConnectionRequiredException::class,
             OmniSessionRequiredException::class,
+            PaymentRateNotFoundException::class,
+            PaymentRateConflictException::class,
         ]);
     })->create();
