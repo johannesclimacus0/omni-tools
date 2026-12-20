@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vite-plus/test';
-import SettingsNavigation from '@/components/settings/SettingsNavigation.vue';
+import SettingsNavigation from '@/modules/identity/components/settings/SettingsNavigation.vue';
 
 describe('SettingsNavigation', () => {
     it('marks the current settings page and renders all destinations', () => {

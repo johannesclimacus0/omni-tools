@@ -1,10 +1,10 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import DeleteAccountSection from '@/components/settings/DeleteAccountSection.vue';
+import DeleteAccountSection from '@/modules/identity/components/settings/DeleteAccountSection.vue';
 
 const { deleteAccount } = vi.hoisted(() => ({ deleteAccount: vi.fn() }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: { deleteAccount },
 }));
 

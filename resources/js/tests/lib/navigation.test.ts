@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { getPostAuthPath, getSafeInternalPath } from '@/lib/navigation';
+import { getPostAuthPath, getSafeInternalPath } from '@/modules/identity/utils/navigation';
 
 describe('getSafeInternalPath', () => {
     it('accepts internal spa paths', () => {

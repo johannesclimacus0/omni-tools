@@ -1,4 +1,4 @@
-import { navigateToConfirmPasswordIfRequired } from '@/http/auth/password-confirmation';
+import { navigateToConfirmPasswordIfRequired } from '@/modules/identity/api/password-confirmation';
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { describe, expect, it, vi } from 'vite-plus/test';
 import type { Router } from 'vue-router';

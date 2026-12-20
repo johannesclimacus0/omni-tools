@@ -2,13 +2,13 @@ import { mount, flushPromises } from '@vue/test-utils';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { defineComponent } from 'vue';
 import { RouterView } from 'vue-router';
-import AuthBootstrap from '@/auth/AuthBootstrap.vue';
-import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage.vue';
-import TwoFactorChallengePage from '@/pages/auth/TwoFactorChallengePage.vue';
-import ConfirmPasswordPage from '@/pages/auth/ConfirmPasswordPage.vue';
+import AuthBootstrap from '@/modules/identity/components/session/AuthBootstrap.vue';
+import ForgotPasswordPage from '@/modules/identity/pages/auth/ForgotPasswordPage.vue';
+import TwoFactorChallengePage from '@/modules/identity/pages/auth/TwoFactorChallengePage.vue';
+import ConfirmPasswordPage from '@/modules/identity/pages/auth/ConfirmPasswordPage.vue';
 import { createSpaTestRouter } from '../../helpers/create-test-router';
 
-vi.mock('@/services/auth/AuthService', () => ({
+vi.mock('@/modules/identity/api/AuthService', () => ({
     authService: {
         fetchCurrentUser: vi.fn(),
         logout: vi.fn(),
@@ -18,7 +18,7 @@ vi.mock('@/services/auth/AuthService', () => ({
     },
 }));
 
-import { authService } from '@/services/auth/AuthService';
+import { authService } from '@/modules/identity/api/AuthService';
 
 const mockedFetchCurrentUser = vi.spyOn(authService, 'fetchCurrentUser');
 const mockedRequestPasswordReset = vi.spyOn(authService, 'requestPasswordReset');

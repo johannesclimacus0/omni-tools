@@ -1,14 +1,14 @@
 import { flushPromises, mount } from '@vue/test-utils';
 import { createPinia } from 'pinia';
 import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
-import TimezonePreferenceForm from '@/components/settings/TimezonePreferenceForm.vue';
+import TimezonePreferenceForm from '@/modules/identity/components/settings/TimezonePreferenceForm.vue';
 
 const { fetchPreferences, updatePreferences } = vi.hoisted(() => ({
     fetchPreferences: vi.fn(),
     updatePreferences: vi.fn(),
 }));
 
-vi.mock('@/services/settings/SettingsService', () => ({
+vi.mock('@/modules/identity/api/SettingsService', () => ({
     settingsService: { fetchPreferences, updatePreferences },
 }));
 

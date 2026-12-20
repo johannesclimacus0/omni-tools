@@ -1,4 +1,4 @@
-import { useForm } from '@/composables/useForm';
+import { useForm } from '@/shared/composables/useForm';
 import { describe, expect, it, vi } from 'vite-plus/test';
 
 describe('useForm', () => {
