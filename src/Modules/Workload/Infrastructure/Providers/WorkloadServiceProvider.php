@@ -20,6 +20,7 @@ use OmniTools\Modules\Workload\Application\Ports\In\UpdatePaymentRate;
 use OmniTools\Modules\Workload\Application\Ports\In\UpdateWorkloadPreferences;
 use OmniTools\Modules\Workload\Application\Ports\Out\PaymentRateRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\ReportGateway;
+use OmniTools\Modules\Workload\Application\Ports\Out\SalaryCalculationRepository;
 use OmniTools\Modules\Workload\Application\Ports\Out\WorkloadPreferencesRepository;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateHistoricalSalaryHandler;
 use OmniTools\Modules\Workload\Application\UseCases\CalculateSalaryHandler;
@@ -33,6 +34,7 @@ use OmniTools\Modules\Workload\Application\UseCases\UpdatePaymentRateHandler;
 use OmniTools\Modules\Workload\Application\UseCases\UpdateWorkloadPreferencesHandler;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\OmniReportGatewayAdapter;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentPaymentRateRepository;
+use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentSalaryCalculationRepository;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentWorkloadPreferencesRepository;
 use OmniTools\Modules\Workload\Infrastructure\Authorization\Policies\PaymentRatePolicy;
 
@@ -53,6 +55,7 @@ final class WorkloadServiceProvider extends ServiceProvider
         $this->app->bind(WorkloadPreferencesRepository::class, EloquentWorkloadPreferencesRepository::class);
         $this->app->bind(GetWorkloadPreferences::class, GetWorkloadPreferencesHandler::class);
         $this->app->bind(UpdateWorkloadPreferences::class, UpdateWorkloadPreferencesHandler::class);
+        $this->app->bind(SalaryCalculationRepository::class, EloquentSalaryCalculationRepository::class);
     }
 
     public function boot(): void
