@@ -6,8 +6,6 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Controllers
 
 use Illuminate\Http\JsonResponse;
 use OmniTools\Modules\Workload\Application\Ports\In\CalculateHistoricalSalary;
-use OmniTools\Modules\Workload\Application\Queries\CalculateHistoricalSalaryQuery;
-use OmniTools\Modules\Workload\Application\Queries\ReportQuery;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Requests\CalculateHistoricalSalaryRequest;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\In\Http\Resources\HistoricalSalaryResource;
 use OmniTools\Shared\Infrastructure\Http\Support\AuthenticatedUserResolver;
@@ -22,13 +20,9 @@ final readonly class CalculateHistoricalSalaryController
     public function __invoke(CalculateHistoricalSalaryRequest $request): JsonResponse
     {
         $result = $this->calculateHistoricalSalary->execute(
-            new CalculateHistoricalSalaryQuery(
-                userId: AuthenticatedUserResolver::requireId($request),
-                reportQuery: new ReportQuery(
-                    sessionId: OmniSessionResolver::requireId($request),
-                    month: $request->integer('month'),
-                    year: $request->integer('year'),
-                ),
+            $request->toQuery(
+                AuthenticatedUserResolver::requireId($request),
+                OmniSessionResolver::requireId($request),
             ),
         );
 

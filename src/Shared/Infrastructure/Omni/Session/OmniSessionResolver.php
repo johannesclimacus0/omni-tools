@@ -49,8 +49,12 @@ final class OmniSessionResolver
         return $sessionId;
     }
 
-    public static function requireId(Request $request): string
+    public static function requireId(Request $request, ?int $ownerId = null): string
     {
+        if ($ownerId !== null && self::resolveOwnerId($request) !== $ownerId) {
+            throw new OmniConnectionRequiredException('Omni connection required.');
+        }
+
         return self::find($request)
             ?? throw new OmniConnectionRequiredException('Omni connection required.');
     }
