@@ -11,11 +11,15 @@ use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
+use OmniTools\Modules\Integration\Application\Ports\In\LinkOmniAccount;
+use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountRepository;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
+use OmniTools\Modules\Integration\Application\UseCases\LinkOmniAccountHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
+use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountRepository;
 use OmniTools\Modules\Integration\Infrastructure\Listeners\DisconnectOmniOnAuthChanged;
 
 final class IntegrationServiceProvider extends ServiceProvider
@@ -26,6 +30,8 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->app->bind(ConnectOmni::class, ConnectOmniHandler::class);
         $this->app->bind(GetOmniProfile::class, GetOmniProfileHandler::class);
         $this->app->bind(DisconnectOmni::class, DisconnectOmniHandler::class);
+        $this->app->bind(OmniAccountRepository::class, EloquentOmniAccountRepository::class);
+        $this->app->bind(LinkOmniAccount::class, LinkOmniAccountHandler::class);
     }
 
     public function boot(): void
