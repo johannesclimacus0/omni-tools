@@ -22,6 +22,6 @@ final readonly class GetHomeworkHandler implements GetHomework
     {
         $this->validator->validate($query);
 
-        return $this->homeworkGateway->getHomework($query);
+        return $this->homeworkGateway->getHomework($query)->items;
     }
 }

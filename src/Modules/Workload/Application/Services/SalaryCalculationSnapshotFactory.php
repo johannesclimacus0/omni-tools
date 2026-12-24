@@ -31,6 +31,7 @@ final class SalaryCalculationSnapshotFactory
                     rateEffectiveFrom: null,
                 ),
             ],
+            sourceOmniAccount: $result->sourceOmniAccount,
         );
     }
 
@@ -51,6 +52,7 @@ final class SalaryCalculationSnapshotFactory
                     sourcePaymentRateId: $period->paymentRate->id,
                     rateEffectiveFrom: $period->paymentRate->effectiveFrom,
                 ), $result->periods),
+            sourceOmniAccount: $result->sourceOmniAccount,
         );
     }
 }

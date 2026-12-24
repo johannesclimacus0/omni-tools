@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountConflictException;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountNotFoundException;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountProfileMismatchException;
 use OmniTools\Modules\Workload\Application\Exceptions\MissingPaymentRateException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
@@ -23,6 +26,7 @@ use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniAuthenticationException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniConnectionRequiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionRequiredException;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -55,6 +59,52 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(ApiExceptionRenderer::renderOmni(...));
 
         $exceptions->render(ApiExceptionRenderer::renderInvalidQuery(...));
+
+        $exceptions->render(
+            static function (OmniAccountConflictException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    $exception->getMessage(),
+                    'OMNI_ACCOUNT_CONFLICT',
+                    409,
+                );
+            },
+        );
+
+        $exceptions->render(
+            static function (OmniAccountNotFoundException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('omni.accounts.*', 'omni.connect')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error('Omni account not found.', 'OMNI_ACCOUNT_NOT_FOUND', 404);
+            },
+        );
+
+        $exceptions->render(
+            static function (OmniAccountProfileMismatchException $exception, Request $request): ?JsonResponse {
+                if (! $request->routeIs('omni.accounts.*')) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    $exception->getMessage(),
+                    'OMNI_ACCOUNT_PROFILE_MISMATCH',
+                    409,
+                );
+            },
+        );
+
+        $exceptions->respond(static function (Response $response, Throwable $exception, Request $request): Response {
+            if ($request->routeIs('omni.accounts.*')) {
+                $response->headers->set('Cache-Control', 'private, no-store');
+            }
+
+            return $response;
+        });
 
         $exceptions->render(
             static function (HomeworkExportException $exception, Request $request): ?JsonResponse {
@@ -172,6 +222,9 @@ return Application::configure(basePath: dirname(__DIR__))
             InvalidQueryException::class,
             HomeworkExportException::class,
             OmniAuthenticationException::class,
+            OmniAccountConflictException::class,
+            OmniAccountNotFoundException::class,
+            OmniAccountProfileMismatchException::class,
             OmniSessionExpiredException::class,
             OmniConnectionRequiredException::class,
             OmniSessionRequiredException::class,

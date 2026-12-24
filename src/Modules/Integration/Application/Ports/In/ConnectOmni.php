@@ -9,5 +9,5 @@ use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 
 interface ConnectOmni
 {
-    public function execute(CredentialsDTO $credentials): ConnectionResultDTO;
+    public function execute(CredentialsDTO $credentials, ?int $userId = null): ConnectionResultDTO;
 }

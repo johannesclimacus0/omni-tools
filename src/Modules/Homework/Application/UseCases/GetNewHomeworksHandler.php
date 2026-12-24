@@ -6,20 +6,19 @@ namespace OmniTools\Modules\Homework\Application\UseCases;
 
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
-use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
+use OmniTools\Modules\Homework\Application\Validation\HomeworkQueryValidator;
 
 final readonly class GetNewHomeworksHandler implements GetNewHomeworks
 {
     public function __construct(
         private HomeworkGateway $homeworkGateway,
+        private HomeworkQueryValidator $validator,
     ) {}
 
     public function execute(string $sessionId): array
     {
-        if (trim($sessionId) === '') {
-            throw new InvalidQueryException('Omni session is required.');
-        }
+        $this->validator->validateSession($sessionId);
 
-        return $this->homeworkGateway->getNewHomeworks($sessionId);
+        return $this->homeworkGateway->getNewHomeworks($sessionId)->items;
     }
 }

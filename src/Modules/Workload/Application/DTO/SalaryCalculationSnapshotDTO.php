@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Workload\Application\DTO;
 
 use OmniTools\Modules\Workload\Domain\Enums\SalaryCalculationModeEnum;
 use OmniTools\Modules\Workload\Domain\ValueObjects\DurationVO;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
 
 final readonly class SalaryCalculationSnapshotDTO
 {
@@ -17,5 +18,6 @@ final readonly class SalaryCalculationSnapshotDTO
         public int $lessonCount,
         public DurationVO $duration,
         public array $periods,
+        public ?OmniAccountIdentityDTO $sourceOmniAccount = null,
     ) {}
 }

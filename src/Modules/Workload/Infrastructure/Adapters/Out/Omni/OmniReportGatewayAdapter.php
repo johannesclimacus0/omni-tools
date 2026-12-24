@@ -40,9 +40,13 @@ final readonly class OmniReportGatewayAdapter implements ReportGateway
 
             $report = OmniResponseMapper::map(
                 $data,
-                $this->reportMapper->map(...),
+                fn (mixed $payload): ReportDTO => $this->reportMapper->map($payload, $session->account),
                 $endpoint,
             );
+
+            if ($session->account !== null && $report->teacherId !== $session->account->externalId) {
+                throw new OmniInvalidResponseException('The workload report does not match the authorized Omni account.');
+            }
 
             $this->assertReportPeriod($report, $query);
 

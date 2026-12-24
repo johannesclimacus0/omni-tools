@@ -20,6 +20,7 @@ final class SavedSalaryCalculationResource extends JsonResource
      *     id: int,
      *     mode: value-of<SalaryCalculationModeEnum>,
      *     createdAt: string,
+     *     sourceOmniAccount: array{id: int, externalId: int}|null,
      *     month: int,
      *     year: int,
      *     lessonCount: int,
@@ -56,11 +57,16 @@ final class SavedSalaryCalculationResource extends JsonResource
         }
 
         $snapshot = $calculation->snapshot;
+        $source = $snapshot->sourceOmniAccount;
 
         return [
             'id' => $calculation->id,
             'mode' => $snapshot->mode->value,
             'createdAt' => $calculation->createdAt->format(DATE_ATOM),
+            'sourceOmniAccount' => $source === null ? null : [
+                'id' => $source->accountId,
+                'externalId' => $source->externalId,
+            ],
             'month' => $snapshot->month,
             'year' => $snapshot->year,
             'lessonCount' => $snapshot->lessonCount,

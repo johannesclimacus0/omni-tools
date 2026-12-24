@@ -9,5 +9,6 @@ final readonly class ConnectionResultDTO
     public function __construct(
         public string $sessionId,
         public TeacherProfileDTO $teacherProfile,
+        public ?int $accountId = null,
     ) {}
 }

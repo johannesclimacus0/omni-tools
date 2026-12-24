@@ -14,6 +14,7 @@ use InvalidArgumentException;
 use JsonException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
 
 final class OmniHttpClient
@@ -76,6 +77,7 @@ final class OmniHttpClient
                 'POST',
                 $endpoint,
                 ['json' => $data],
+                authenticated: true,
             ),
         );
     }
@@ -89,6 +91,7 @@ final class OmniHttpClient
                 'POST',
                 $endpoint,
                 ['body' => ''],
+                authenticated: true,
             ),
         );
     }
@@ -102,6 +105,7 @@ final class OmniHttpClient
         string $method,
         string $endpoint,
         array $options = [],
+        bool $authenticated = false,
     ): Response {
         if (
             ! str_starts_with($endpoint, '/')
@@ -124,6 +128,13 @@ final class OmniHttpClient
                 operation: $operation,
                 previous: $exception,
             );
+        }
+
+        if ($authenticated && (
+            $response->status() === 401
+            || ($response->redirect() && parse_url($response->header('Location'), PHP_URL_PATH) === '/login/index')
+        )) {
+            throw new OmniSessionExpiredException('Omni session expired.');
         }
 
         if (! $response->successful()) {

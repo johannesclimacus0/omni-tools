@@ -15,6 +15,8 @@ final class OmniSessionResolver
 
     private const string OWNER_KEY = 'omni.owner_id';
 
+    private const string ACCOUNT_KEY = 'omni.active_account_id';
+
     private function __construct() {}
 
     public static function ensureAvailable(Request $request): void
@@ -40,7 +42,14 @@ final class OmniSessionResolver
             return null;
         }
 
-        if (! $session->exists(self::OWNER_KEY) || $session->get(self::OWNER_KEY) !== $ownerId) {
+        if (
+            ! $session->exists(self::OWNER_KEY)
+            || $session->get(self::OWNER_KEY) !== $ownerId
+            || ($ownerId !== null && ! str_starts_with($sessionId, $ownerId.':'))
+            || (is_int($session->get(self::ACCOUNT_KEY))
+                && ! str_starts_with($sessionId, $ownerId.':'.$session->get(self::ACCOUNT_KEY).':'))
+            || ($ownerId === null && self::isAccountReference($sessionId))
+        ) {
             self::forget($request);
 
             return null;
@@ -59,11 +68,19 @@ final class OmniSessionResolver
             ?? throw new OmniConnectionRequiredException('Omni connection required.');
     }
 
-    public static function attach(Request $request, string $sessionId): void
+    public static function attach(Request $request, ?string $sessionId, ?int $accountId = null): void
     {
         self::ensureAvailable($request);
 
         $ownerId = self::resolveOwnerId($request);
+
+        if (
+            ($ownerId === null && ($accountId !== null || $sessionId === null || self::isAccountReference($sessionId)))
+            || ($ownerId !== null && ($accountId === null || $accountId <= 0))
+            || ($ownerId !== null && $sessionId !== null && ! str_starts_with($sessionId, $ownerId.':'.$accountId.':'))
+        ) {
+            throw new LogicException('Invalid Omni browser session context.');
+        }
 
         $session = $request->session();
 
@@ -72,7 +89,45 @@ final class OmniSessionResolver
         $session->put([
             self::SESSION_KEY => $sessionId,
             self::OWNER_KEY => $ownerId,
+            self::ACCOUNT_KEY => $accountId,
         ]);
+    }
+
+    public static function activeAccountId(Request $request, int $userId): ?int
+    {
+        if (! $request->hasSession() || self::resolveOwnerId($request) !== $userId) {
+            return null;
+        }
+
+        $session = $request->session();
+
+        if ($session->get(self::OWNER_KEY) !== $userId) {
+            return null;
+        }
+
+        $accountId = $session->get(self::ACCOUNT_KEY);
+
+        if (is_int($accountId) && $accountId > 0) {
+            return $accountId;
+        }
+
+        $reference = self::find($request);
+
+        if ($reference === null) {
+            return null;
+        }
+
+        $parts = explode(':', $reference);
+        $accountId = (int) ($parts[1] ?? 0);
+
+        return $accountId > 0 ? $accountId : null;
+    }
+
+    public static function forgetAuthorization(Request $request): void
+    {
+        if ($request->hasSession()) {
+            $request->session()->forget(self::SESSION_KEY);
+        }
     }
 
     public static function detach(Request $request): ?string
@@ -85,7 +140,7 @@ final class OmniSessionResolver
 
         $sessionId = $session->pull(self::SESSION_KEY);
 
-        $session->forget(self::OWNER_KEY);
+        $session->forget([self::OWNER_KEY, self::ACCOUNT_KEY]);
 
         return is_string($sessionId) && trim($sessionId) !== ''
             ? $sessionId
@@ -98,11 +153,17 @@ final class OmniSessionResolver
             $request->session()->forget([
                 self::SESSION_KEY,
                 self::OWNER_KEY,
+                self::ACCOUNT_KEY,
             ]);
         }
     }
 
-    private static function resolveOwnerId(Request $request): ?int
+    public static function isAccountReference(string $sessionId): bool
+    {
+        return str_contains($sessionId, ':');
+    }
+
+    public static function resolveOwnerId(Request $request): ?int
     {
         $user = $request->user('web');
 
