@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Omni;
 
+use OmniTools\Modules\Homework\Application\DTO\HomeworkResultDTO;
 use OmniTools\Modules\Homework\Application\DTO\HomeworkTaskDTO;
 use OmniTools\Modules\Homework\Application\DTO\NewHomeworkDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
@@ -22,10 +23,10 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
         private HomeworkMapper $mapper,
     ) {}
 
-    /** @return list<HomeworkTaskDTO> */
-    public function getHomework(HomeworkQuery $query): array
+    /** @return HomeworkResultDTO<HomeworkTaskDTO> */
+    public function getHomework(HomeworkQuery $query): HomeworkResultDTO
     {
-        return $this->sessionStore->withSession($query->sessionId, function (OmniSession $session) use ($query): array {
+        return $this->sessionStore->withSession($query->sessionId, function (OmniSession $session) use ($query): HomeworkResultDTO {
             $endpoint = '/homework/get-homeworks';
 
             $data = $this->httpClient->post(
@@ -45,19 +46,20 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
                 ],
             );
 
-            return OmniResponseMapper::map(
+            $items = OmniResponseMapper::map(
                 $data,
                 $this->mapper->mapHomeworks(...),
                 $endpoint,
             );
-        },
-        );
+
+            return new HomeworkResultDTO($items, $session->account);
+        });
     }
 
-    /** @return list<NewHomeworkDTO> */
-    public function getNewHomeworks(string $sessionId): array
+    /** @return HomeworkResultDTO<NewHomeworkDTO> */
+    public function getNewHomeworks(string $sessionId): HomeworkResultDTO
     {
-        return $this->sessionStore->withSession($sessionId, function (OmniSession $session): array {
+        return $this->sessionStore->withSession($sessionId, function (OmniSession $session): HomeworkResultDTO {
             $endpoint = '/homework/get-new-homeworks';
 
             $data = $this->httpClient->postEmpty(
@@ -66,12 +68,13 @@ final readonly class OmniHomeworkGatewayAdapter implements HomeworkGateway
                 withCsrf: false,
             );
 
-            return OmniResponseMapper::map(
+            $items = OmniResponseMapper::map(
                 $data,
                 $this->mapper->mapNewHomeworks(...),
                 $endpoint,
             );
-        },
-        );
+
+            return new HomeworkResultDTO($items, $session->account);
+        });
     }
 }

@@ -37,4 +37,11 @@ final class HomeworkQueryValidator
             throw new InvalidQueryException('Offset cannot be negative.');
         }
     }
+
+    public function validateSession(string $sessionId): void
+    {
+        if (trim($sessionId) === '') {
+            throw new InvalidQueryException('Omni session is required.');
+        }
+    }
 }
