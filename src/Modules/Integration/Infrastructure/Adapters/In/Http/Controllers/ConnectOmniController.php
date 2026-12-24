@@ -37,7 +37,7 @@ final readonly class ConnectOmniController
             $this->disconnectOmni->execute($prevSessionId);
         }
 
-        OmniSessionResolver::attach($request, $result->sessionId);
+        OmniSessionResolver::attach($request, $result->sessionId, $result->accountId);
 
         return TeacherProfileResource::make($result->teacherProfile)
             ->response()

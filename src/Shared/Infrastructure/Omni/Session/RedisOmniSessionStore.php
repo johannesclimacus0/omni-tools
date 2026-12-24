@@ -53,19 +53,39 @@ final class RedisOmniSessionStore
      */
     public function withAccountSession(int $userId, int $accountId, callable $operation): mixed
     {
+        $reference = $this->findAccountReference($userId, $accountId)
+            ?? throw new OmniSessionExpiredException('Omni session expired.');
+
+        return $this->withSession($reference, $operation);
+    }
+
+    public function findAccountReference(int $userId, int $accountId): ?string
+    {
         $this->ensureOwned($userId, $accountId);
 
         try {
-            $stored = $this->connection()->get(self::KEY_PREFIX.$userId.':'.$accountId);
+            $stored = $this->connection()->get($this->accountKey($userId, $accountId));
         } catch (RedisException $e) {
             throw new OmniSessionStorageException('Failed to access Omni session.', previous: $e);
         }
 
-        if ($stored === null) {
-            throw new OmniSessionExpiredException('Omni session expired.');
-        }
+        return $stored === null ? null : $userId.':'.$accountId.':'.substr($stored, 0, 64);
+    }
 
-        return $this->withSession($userId.':'.$accountId.':'.substr($stored, 0, 64), $operation);
+    public function revokeAccount(int $userId, int $accountId): void
+    {
+        $this->ensureOwned($userId, $accountId);
+
+        try {
+            $this->connection()->del($this->accountKey($userId, $accountId));
+        } catch (RedisException $e) {
+            throw new OmniSessionStorageException('Failed to revoke Omni authorization.', previous: $e);
+        }
+    }
+
+    private function accountKey(int $userId, int $accountId): string
+    {
+        return self::KEY_PREFIX.$userId.':'.$accountId;
     }
 
     private function store(string $sessionId, OmniSession $session): string

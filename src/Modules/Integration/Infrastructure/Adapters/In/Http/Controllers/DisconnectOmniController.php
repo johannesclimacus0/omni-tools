@@ -22,7 +22,7 @@ final readonly class DisconnectOmniController
         if ($sessionId !== null) {
             $this->disconnectOmni->execute($sessionId);
 
-            OmniSessionResolver::detach($request);
+            OmniSessionResolver::forgetAuthorization($request);
         }
 
         return response()->noContent();

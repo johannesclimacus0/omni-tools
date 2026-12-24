@@ -16,5 +16,13 @@ interface OmniAccountRepository
 
     public function findById(int $userId, int $id): ?OmniAccountDTO;
 
+    /**
+     * @template T
+     *
+     * @param  callable(OmniAccountDTO): T  $operation
+     * @return T
+     */
+    public function withLockedAccount(int $userId, int $id, callable $operation): mixed;
+
     public function unlink(int $userId, int $id): bool;
 }
