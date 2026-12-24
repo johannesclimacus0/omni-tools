@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
+use OmniTools\Modules\Identity\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\User;
 use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
 use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountConflictException;
@@ -66,6 +67,23 @@ final class EloquentOmniAccountRepository implements OmniAccountRepository
             ->first();
 
         return $model === null ? null : $this->toDTO($model);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(): T  $operation
+     * @return T
+     */
+    public function withLockedOwner(int $userId, callable $operation): mixed
+    {
+        return DB::transaction(static function () use ($userId, $operation): mixed {
+            if (User::query()->whereKey($userId)->lockForUpdate()->first(['id']) === null) {
+                throw new OmniAccountNotFoundException('Omni account not found.');
+            }
+
+            return $operation();
+        });
     }
 
     /**

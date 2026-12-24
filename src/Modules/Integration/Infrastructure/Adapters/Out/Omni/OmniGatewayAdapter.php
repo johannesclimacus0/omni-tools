@@ -8,6 +8,7 @@ use OmniTools\Modules\Integration\Application\DTO\ConnectionResultDTO;
 use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
 use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountNotFoundException;
 use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountProfileMismatchException;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountAuthorization;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountRepository;
@@ -32,6 +33,7 @@ final readonly class OmniGatewayAdapter implements OmniAccountAuthorization, Omn
 
     public function connect(CredentialsDTO $credentials, ?int $userId = null): ConnectionResultDTO
     {
+        $generation = $userId === null ? null : $this->sessionStore->captureAuthorizationGeneration($userId);
         $session = $this->authenticator->authenticate($credentials);
 
         $profile = $this->fetchProfile($session);
@@ -40,16 +42,20 @@ final readonly class OmniGatewayAdapter implements OmniAccountAuthorization, Omn
             throw new OmniInvalidResponseException('Invalid external account identifier.');
         }
 
-        $account = $userId === null ? null : $this->accounts->link($userId, $profile);
-        if ($account === null) {
+        if ($userId === null) {
             return new ConnectionResultDTO($this->sessionStore->save($session), $profile);
         }
 
-        return $this->accounts->withLockedAccount(
-            $account->userId,
-            $account->id,
-            fn (OmniAccountDTO $locked): ConnectionResultDTO => $this->storeAuthorization($locked, $session, $profile),
+        $account = $this->accounts->withLockedOwner(
+            $userId,
+            function () use ($userId, $generation, $profile): OmniAccountDTO {
+                $this->sessionStore->ensureAuthorizationGeneration($userId, $generation);
+
+                return $this->accounts->link($userId, $profile);
+            },
         );
+
+        return $this->storeAuthorization($account, $session, $profile, $generation);
     }
 
     public function findReference(OmniAccountDTO $account): ?string
@@ -59,14 +65,18 @@ final readonly class OmniGatewayAdapter implements OmniAccountAuthorization, Omn
 
     public function reconnect(OmniAccountDTO $account, CredentialsDTO $credentials): ConnectionResultDTO
     {
+        $generation = $this->sessionStore->captureAuthorizationGeneration($account->userId);
         $session = $this->authenticator->authenticate($credentials);
         $profile = $this->fetchProfile($session);
 
-        if ($profile->externalId !== $account->externalId) {
+        $current = $this->accounts->findById($account->userId, $account->id)
+            ?? throw new OmniAccountNotFoundException('Omni account not found.');
+
+        if ($profile->externalId !== $current->externalId) {
             throw new OmniAccountProfileMismatchException('The Omni profile does not match the linked account.');
         }
 
-        return $this->storeAuthorization($account, $session, $profile);
+        return $this->storeAuthorization($current, $session, $profile, $generation);
     }
 
     public function revoke(OmniAccountDTO $account): void
@@ -78,9 +88,10 @@ final readonly class OmniGatewayAdapter implements OmniAccountAuthorization, Omn
         OmniAccountDTO $account,
         OmniSession $session,
         TeacherProfileDTO $profile,
+        string $generation,
     ): ConnectionResultDTO {
         return new ConnectionResultDTO(
-            $this->sessionStore->saveForAccount($account->userId, $account->id, $session),
+            $this->sessionStore->saveForAccount($account->userId, $account->id, $session, $generation),
             $profile,
             $account->id,
         );

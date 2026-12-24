@@ -44,6 +44,10 @@ final readonly class OmniReportGatewayAdapter implements ReportGateway
                 $endpoint,
             );
 
+            if ($session->account !== null && $report->teacherId !== $session->account->externalId) {
+                throw new OmniInvalidResponseException('The workload report does not match the authorized Omni account.');
+            }
+
             $this->assertReportPeriod($report, $query);
 
             return $report;

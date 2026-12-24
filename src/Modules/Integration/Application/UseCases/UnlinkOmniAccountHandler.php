@@ -20,16 +20,18 @@ final readonly class UnlinkOmniAccountHandler implements UnlinkOmniAccount
 
     public function execute(UnlinkOmniAccountCommand $command): void
     {
-        $this->repository->withLockedAccount(
-            $command->userId,
-            $command->id,
-            function (OmniAccountDTO $account): void {
-                $this->authorization->revoke($account);
+        $this->repository->withLockedOwner($command->userId, function () use ($command): void {
+            $this->repository->withLockedAccount(
+                $command->userId,
+                $command->id,
+                function (OmniAccountDTO $account): void {
+                    $this->authorization->revoke($account);
 
-                if (! $this->repository->unlink($account->userId, $account->id)) {
-                    throw new OmniAccountNotFoundException('Omni account not found.');
-                }
-            },
-        );
+                    if (! $this->repository->unlink($account->userId, $account->id)) {
+                        throw new OmniAccountNotFoundException('Omni account not found.');
+                    }
+                },
+            );
+        });
     }
 }

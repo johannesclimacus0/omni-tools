@@ -15,11 +15,6 @@ final class OmniAccountPolicy
         return true;
     }
 
-    public function create(User $user): bool
-    {
-        return true;
-    }
-
     public function view(User $user, OmniAccountDTO $account): Response
     {
         return $this->authorizeOwnership($user, $account);

@@ -10,7 +10,6 @@ use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Controllers\Om
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Controllers\OmniAccountReconnectController;
 
 Route::get('/', [OmniAccountController::class, 'index'])->name('index');
-Route::post('/', [OmniAccountController::class, 'store'])->name('store');
 Route::get('/active', ActiveOmniAccountController::class)->name('active');
 Route::get('/{id}', [OmniAccountController::class, 'show'])->name('show');
 Route::post('/{id}/activate', OmniAccountActivationController::class)->name('activate');

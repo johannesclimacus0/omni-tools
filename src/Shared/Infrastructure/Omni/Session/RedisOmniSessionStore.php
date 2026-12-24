@@ -40,11 +40,88 @@ final class RedisOmniSessionStore
         return $this->store(bin2hex(random_bytes(32)), $session);
     }
 
-    public function saveForAccount(int $userId, int $accountId, OmniSession $session): string
+    public function captureAuthorizationGeneration(int $userId): string
+    {
+        $script = <<<'LUA'
+            local generation = redis.call('GET', KEYS[1]) or ARGV[1]
+            redis.call('SET', KEYS[1], generation, 'EX', ARGV[2])
+            return generation
+        LUA;
+
+        try {
+            $generation = $this->connection()->eval(
+                $script,
+                1,
+                $this->generationKey($userId),
+                bin2hex(random_bytes(32)),
+                (string) $this->generationTtl(),
+            );
+        } catch (RedisException $e) {
+            throw new OmniSessionStorageException('Failed to begin Omni authorization.', previous: $e);
+        }
+
+        if (! is_string($generation) || $generation === '') {
+            throw new OmniSessionStorageException('Failed to begin Omni authorization.');
+        }
+
+        return $generation;
+    }
+
+    public function ensureAuthorizationGeneration(int $userId, string $generation): void
+    {
+        try {
+            $current = $this->connection()->get($this->generationKey($userId));
+        } catch (RedisException $e) {
+            throw new OmniSessionStorageException('Failed to verify Omni authorization.', previous: $e);
+        }
+
+        if ($current !== $generation) {
+            throw new OmniSessionBusyException('Omni authorization changed. Retry the connection.');
+        }
+    }
+
+    public function saveForAccount(int $userId, int $accountId, OmniSession $session, string $generation): string
     {
         $this->ensureOwned($userId, $accountId);
+        $reference = $userId.':'.$accountId.':'.bin2hex(random_bytes(32));
 
-        return $this->store($userId.':'.$accountId.':'.bin2hex(random_bytes(32)), $session);
+        $script = <<<'LUA'
+            if redis.call('GET', KEYS[1]) ~= ARGV[1] then
+                return 0
+            end
+
+            redis.call('SET', KEYS[1], ARGV[2], 'EX', ARGV[3])
+            redis.call('SET', KEYS[2], ARGV[4], 'EX', ARGV[5])
+            return 1
+        LUA;
+
+        try {
+            $result = $this->connection()->eval(
+                $script,
+                2,
+                $this->generationKey($userId),
+                $this->accountKey($userId, $accountId),
+                $generation,
+                bin2hex(random_bytes(32)),
+                (string) $this->generationTtl(),
+                $this->encodeForReference($reference, $session),
+                (string) $this->ttl(),
+            );
+        } catch (RedisException $e) {
+            try {
+                $this->deleteReference($reference, invalidatePending: false);
+            } catch (OmniSessionStorageException $cleanupFailure) {
+                report($cleanupFailure);
+            }
+
+            throw new OmniSessionStorageException('Failed to publish Omni authorization.', previous: $e);
+        }
+
+        return match ($result) {
+            1 => $reference,
+            0 => throw new OmniSessionBusyException('Omni authorization changed. Retry the connection.'),
+            default => throw new OmniSessionStorageException('Failed to publish Omni authorization.'),
+        };
     }
 
     /**
@@ -78,11 +155,38 @@ final class RedisOmniSessionStore
     {
         $this->ensureOwned($userId, $accountId);
 
+        $script = <<<'LUA'
+            redis.call('SET', KEYS[1], ARGV[1], 'EX', ARGV[2])
+            redis.call('DEL', KEYS[2])
+            return 1
+        LUA;
+
         try {
-            $this->connection()->del($this->accountKey($userId, $accountId));
+            $result = $this->connection()->eval(
+                $script,
+                2,
+                $this->generationKey($userId),
+                $this->accountKey($userId, $accountId),
+                bin2hex(random_bytes(32)),
+                (string) $this->generationTtl(),
+            );
         } catch (RedisException $e) {
             throw new OmniSessionStorageException('Failed to revoke Omni authorization.', previous: $e);
         }
+
+        if ($result !== 1) {
+            throw new OmniSessionStorageException('Failed to revoke Omni authorization.');
+        }
+    }
+
+    private function generationKey(int $userId): string
+    {
+        return 'omni:authorization:generation:'.$userId;
+    }
+
+    private function generationTtl(): int
+    {
+        return max($this->ttl(), 5 * Config::integer('omni.http.timeout'));
     }
 
     private function accountKey(int $userId, int $accountId): string
@@ -148,7 +252,7 @@ final class RedisOmniSessionStore
                 try {
                     $result = $operation($session);
                 } catch (OmniSessionExpiredException $e) {
-                    $this->delete($sessionId);
+                    $this->deleteReference($sessionId, invalidatePending: false);
 
                     throw $e;
                 }
@@ -180,6 +284,11 @@ final class RedisOmniSessionStore
             return;
         }
 
+        $this->deleteReference($sessionId, invalidatePending: true);
+    }
+
+    private function deleteReference(string $sessionId, bool $invalidatePending): void
+    {
         try {
             $key = $this->key($sessionId);
             $token = $this->accountToken($sessionId);
@@ -193,12 +302,34 @@ final class RedisOmniSessionStore
             $script = <<<'LUA'
                 local current = redis.call('GET', KEYS[1])
 
-                if current and string.sub(current, 1, 64) == ARGV[1] then
-                    redis.call('DEL', KEYS[1])
+                if not current or string.sub(current, 1, 64) ~= ARGV[1] then
+                    return 0
                 end
+
+                if ARGV[2] == '1' then
+                    redis.call('SET', KEYS[2], ARGV[3], 'EX', ARGV[4])
+                end
+
+                redis.call('DEL', KEYS[1])
+                return 1
             LUA;
 
-            $this->connection()->eval($script, 1, $key, $token);
+            $userId = (int) explode(':', $sessionId, 2)[0];
+
+            $result = $this->connection()->eval(
+                $script,
+                2,
+                $key,
+                $this->generationKey($userId),
+                $token,
+                $invalidatePending ? '1' : '0',
+                bin2hex(random_bytes(32)),
+                (string) $this->generationTtl(),
+            );
+
+            if ($result !== 0 && $result !== 1) {
+                throw new OmniSessionStorageException('Failed to delete Omni session.');
+            }
         } catch (RedisException $e) {
             throw new OmniSessionStorageException('Failed to delete Omni session.', previous: $e);
         }
