@@ -18,7 +18,6 @@ use Illuminate\Support\Facades\Redis;
 use InvalidArgumentException;
 use JsonException;
 use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
-use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionBusyException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
@@ -27,6 +26,8 @@ use RedisException;
 final class RedisOmniSessionStore
 {
     private const string KEY_PREFIX = 'omni:session:';
+
+    private const string REFERENCE_PATTERN = '/\A(?:[1-9][0-9]*:[1-9][0-9]*:)?[a-f0-9]{64}\z/';
 
     private const string LOCK_PREFIX = 'omni:session:lock:';
 
@@ -116,6 +117,10 @@ final class RedisOmniSessionStore
      */
     public function withSession(string $sessionId, callable $operation): mixed
     {
+        if (preg_match(self::REFERENCE_PATTERN, $sessionId) !== 1) {
+            throw new OmniSessionExpiredException('Omni session expired.');
+        }
+
         $lockTtl = Config::integer('omni.session_lock_ttl');
         $lockWait = Config::integer('omni.session_lock_wait');
         $httpTimeout = Config::integer('omni.http.timeout');
@@ -142,14 +147,10 @@ final class RedisOmniSessionStore
 
                 try {
                     $result = $operation($session);
-                } catch (OmniRequestException $e) {
-                    if ($e->status !== 401) {
-                        throw $e;
-                    }
-
+                } catch (OmniSessionExpiredException $e) {
                     $this->delete($sessionId);
 
-                    throw new OmniSessionExpiredException('Omni session expired.', previous: $e);
+                    throw $e;
                 }
 
                 if ($session->account !== null) {
@@ -175,6 +176,10 @@ final class RedisOmniSessionStore
 
     public function delete(string $sessionId): void
     {
+        if (preg_match(self::REFERENCE_PATTERN, $sessionId) !== 1) {
+            return;
+        }
+
         try {
             $key = $this->key($sessionId);
             $token = $this->accountToken($sessionId);

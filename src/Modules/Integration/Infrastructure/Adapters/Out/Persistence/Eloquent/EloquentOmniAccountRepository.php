@@ -17,39 +17,30 @@ final class EloquentOmniAccountRepository implements OmniAccountRepository
 {
     public function link(int $userId, TeacherProfileDTO $profile): OmniAccountDTO
     {
-        return DB::transaction(
-            static function () use ($userId, $profile): OmniAccountDTO {
-                $now = now();
+        $now = now();
 
-                OmniAccountModel::query()->insertOrIgnore([
-                    'user_id' => $userId,
-                    'external_id' => $profile->externalId,
-                    'full_name' => $profile->fullName,
-                    'created_at' => $now,
-                    'updated_at' => $now,
-                ]);
-
-                $model = OmniAccountModel::query()
-                    ->where('external_id', $profile->externalId)
-                    ->lockForUpdate()
-                    ->firstOrFail();
-
-                if ($model->user_id !== $userId) {
-                    throw new OmniAccountConflictException('Omni account is already linked.');
-                }
-
-                $model->full_name = $profile->fullName;
-
-                $model->saveOrFail();
-
-                return new OmniAccountDTO(
-                    id: $model->id,
-                    userId: $model->user_id,
-                    externalId: $model->external_id,
-                    fullName: $model->full_name,
-                );
-            },
+        $row = DB::selectOne(
+            <<<'SQL'
+                INSERT INTO omni_accounts (user_id, external_id, full_name, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (external_id) DO UPDATE
+                SET full_name = EXCLUDED.full_name,
+                    updated_at = CASE
+                        WHEN omni_accounts.full_name IS DISTINCT FROM EXCLUDED.full_name THEN EXCLUDED.updated_at
+                        ELSE omni_accounts.updated_at
+                    END
+                WHERE omni_accounts.user_id = EXCLUDED.user_id
+                RETURNING id, user_id, external_id, full_name
+                SQL,
+            [$userId, $profile->externalId, $profile->fullName, $now, $now],
+            useReadPdo: false,
         );
+
+        if ($row === null) {
+            throw new OmniAccountConflictException('Omni account is already linked.');
+        }
+
+        return $this->toDTO(new OmniAccountModel()->newFromBuilder((array) $row));
     }
 
     /** @return list<OmniAccountDTO> */
