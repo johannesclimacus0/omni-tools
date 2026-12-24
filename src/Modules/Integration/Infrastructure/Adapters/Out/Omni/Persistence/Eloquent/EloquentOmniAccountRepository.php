@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
 use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
@@ -47,6 +48,54 @@ final class EloquentOmniAccountRepository implements OmniAccountRepository
                     fullName: $model->full_name,
                 );
             },
+        );
+    }
+
+    /** @return list<OmniAccountDTO> */
+    public function findAllByUser(int $userId): array
+    {
+        $models = $this->forUser($userId)
+            ->orderBy('id')
+            ->get();
+
+        $accounts = [];
+
+        foreach ($models as $model) {
+            $accounts[] = $this->toDTO($model);
+        }
+
+        return $accounts;
+    }
+
+    public function findById(int $userId, int $id): ?OmniAccountDTO
+    {
+        $model = $this->forUser($userId)
+            ->whereKey($id)
+            ->first();
+
+        return $model === null ? null : $this->toDTO($model);
+    }
+
+    public function unlink(int $userId, int $id): bool
+    {
+        return $this->forUser($userId)
+            ->whereKey($id)
+            ->delete() === 1;
+    }
+
+    /** @return Builder<OmniAccountModel> */
+    private function forUser(int $userId): Builder
+    {
+        return OmniAccountModel::query()->where('user_id', $userId);
+    }
+
+    private function toDTO(OmniAccountModel $model): OmniAccountDTO
+    {
+        return new OmniAccountDTO(
+            id: $model->id,
+            userId: $model->user_id,
+            externalId: $model->external_id,
+            fullName: $model->full_name,
         );
     }
 }

@@ -10,14 +10,20 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
+use OmniTools\Modules\Integration\Application\Ports\In\GetOmniAccount;
+use OmniTools\Modules\Integration\Application\Ports\In\GetOmniAccounts;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
 use OmniTools\Modules\Integration\Application\Ports\In\LinkOmniAccount;
+use OmniTools\Modules\Integration\Application\Ports\In\UnlinkOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountRepository;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
+use OmniTools\Modules\Integration\Application\UseCases\GetOmniAccountHandler;
+use OmniTools\Modules\Integration\Application\UseCases\GetOmniAccountsHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Application\UseCases\LinkOmniAccountHandler;
+use OmniTools\Modules\Integration\Application\UseCases\UnlinkOmniAccountHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountRepository;
 use OmniTools\Modules\Integration\Infrastructure\Listeners\DisconnectOmniOnAuthChanged;
@@ -32,6 +38,9 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->app->bind(DisconnectOmni::class, DisconnectOmniHandler::class);
         $this->app->bind(OmniAccountRepository::class, EloquentOmniAccountRepository::class);
         $this->app->bind(LinkOmniAccount::class, LinkOmniAccountHandler::class);
+        $this->app->bind(GetOmniAccounts::class, GetOmniAccountsHandler::class);
+        $this->app->bind(GetOmniAccount::class, GetOmniAccountHandler::class);
+        $this->app->bind(UnlinkOmniAccount::class, UnlinkOmniAccountHandler::class);
     }
 
     public function boot(): void
