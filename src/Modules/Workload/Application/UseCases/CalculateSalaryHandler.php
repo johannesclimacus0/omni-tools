@@ -47,6 +47,7 @@ final readonly class CalculateSalaryHandler implements CalculateSalary
             duration: $totalDuration,
             paymentRate: $query->paymentRate,
             salary: $salary,
+            sourceOmniAccount: $report->sourceOmniAccount,
         );
     }
 }

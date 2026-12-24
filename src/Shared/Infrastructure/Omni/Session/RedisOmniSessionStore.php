@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Redis;
 use InvalidArgumentException;
 use JsonException;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionBusyException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
@@ -137,7 +138,6 @@ final class RedisOmniSessionStore
             try {
                 $stored = $this->read($sessionId);
 
-                $this->ensureReferenceOwned($sessionId);
                 $session = $this->decodeForReference($sessionId, $stored);
 
                 try {
@@ -152,7 +152,9 @@ final class RedisOmniSessionStore
                     throw new OmniSessionExpiredException('Omni session expired.', previous: $e);
                 }
 
-                $this->ensureReferenceOwned($sessionId);
+                if ($session->account !== null) {
+                    $this->ensureOwned($session->account->userId, $session->account->accountId);
+                }
 
                 $this->refresh(
                     $sessionId,
@@ -241,15 +243,6 @@ final class RedisOmniSessionStore
         };
     }
 
-    private function ensureReferenceOwned(string $sessionId): void
-    {
-        $parts = explode(':', $sessionId);
-
-        if (count($parts) === 3) {
-            $this->ensureOwned((int) $parts[0], (int) $parts[1]);
-        }
-    }
-
     private function ensureOwned(int $userId, int $accountId): void
     {
         if (! $this->ownership->owns($userId, $accountId)) {
@@ -270,7 +263,15 @@ final class RedisOmniSessionStore
             throw new OmniSessionExpiredException('Omni session expired.');
         }
 
-        return $this->decode(substr($stored, strlen($token)));
+        $account = null;
+
+        if ($token !== '') {
+            $parts = explode(':', $sessionId);
+            $account = $this->ownership->findIdentity((int) $parts[0], (int) ($parts[1] ?? 0))
+                ?? throw new OmniSessionExpiredException('Omni session expired.');
+        }
+
+        return $this->decode(substr($stored, strlen($token)), $account);
     }
 
     private function accountToken(string $sessionId): string
@@ -295,7 +296,7 @@ final class RedisOmniSessionStore
         }
     }
 
-    private function decode(string $stored): OmniSession
+    private function decode(string $stored, ?OmniAccountIdentityDTO $account): OmniSession
     {
         try {
             $data = json_decode(
@@ -328,6 +329,7 @@ final class RedisOmniSessionStore
             cookies: $cookies,
             csrf: $data['csrf'],
             idLocalHash: $data['idLocalHash'],
+            account: $account,
         );
     }
 

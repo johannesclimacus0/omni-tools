@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Workload\Application\DTO;
 
 use OmniTools\Modules\Workload\Domain\ValueObjects\DurationVO;
 use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
 
 final readonly class HistoricalSalaryResultDTO
 {
@@ -20,5 +21,6 @@ final readonly class HistoricalSalaryResultDTO
         public DurationVO $duration,
         public array $periods,
         public array $totals,
+        public ?OmniAccountIdentityDTO $sourceOmniAccount = null,
     ) {}
 }

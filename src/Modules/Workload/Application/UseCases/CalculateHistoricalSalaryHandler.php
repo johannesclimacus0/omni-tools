@@ -73,6 +73,7 @@ final readonly class CalculateHistoricalSalaryHandler implements CalculateHistor
                 duration: $totalDuration,
                 periods: $periods,
                 totals: array_values($totals),
+                sourceOmniAccount: $report->sourceOmniAccount,
             );
         } catch (OverflowException $e) {
             throw new SalaryCalculationOverflowException('Salary calculation overflow.', previous: $e);

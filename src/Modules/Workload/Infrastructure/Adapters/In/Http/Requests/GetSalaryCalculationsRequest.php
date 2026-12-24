@@ -18,7 +18,7 @@ final class GetSalaryCalculationsRequest extends FormRequest
         return $this->query->all();
     }
 
-    /** @return array{year: string, month: string, mode: list<string|Enum>, page: string, perPage: string} */
+    /** @return array{year: string, month: string, mode: list<string|Enum>, page: string, perPage: string, sourceOmniAccountId: string} */
     public function rules(): array
     {
         return [
@@ -26,13 +26,14 @@ final class GetSalaryCalculationsRequest extends FormRequest
             'month' => 'sometimes|required|integer|between:1,12',
             'mode' => ['sometimes', 'required', Rule::enum(SalaryCalculationModeEnum::class)],
             'page' => 'sometimes|required|integer|between:1,1000000',
+            'sourceOmniAccountId' => 'sometimes|required|integer|min:1',
             'perPage' => 'sometimes|required|integer|between:1,100',
         ];
     }
 
     public function toQuery(int $userId): GetSalaryCalculationsQuery
     {
-        /** @var array{year?: numeric-string, month?: numeric-string, mode?: value-of<SalaryCalculationModeEnum>, page?: numeric-string, perPage?: numeric-string} $filters */
+        /** @var array{year?: numeric-string, month?: numeric-string, mode?: value-of<SalaryCalculationModeEnum>, page?: numeric-string, perPage?: numeric-string, sourceOmniAccountId?: numeric-string} $filters */
         $filters = $this->validated();
 
         return new GetSalaryCalculationsQuery(
@@ -42,6 +43,7 @@ final class GetSalaryCalculationsRequest extends FormRequest
             mode: isset($filters['mode']) ? SalaryCalculationModeEnum::from($filters['mode']) : null,
             page: (int) ($filters['page'] ?? 1),
             perPage: (int) ($filters['perPage'] ?? 20),
+            sourceOmniAccountId: isset($filters['sourceOmniAccountId']) ? (int) $filters['sourceOmniAccountId'] : null,
         );
     }
 }

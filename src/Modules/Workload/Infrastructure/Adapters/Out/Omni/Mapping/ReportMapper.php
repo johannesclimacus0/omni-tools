@@ -7,12 +7,13 @@ namespace OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Omni\Mapping;
 use OmniTools\Modules\Workload\Application\DTO\ReportDisciplineDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportDTO;
 use OmniTools\Modules\Workload\Application\DTO\ReportLessonDTO;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
 use OmniTools\Shared\Infrastructure\Mapping\DateMapper;
 use OmniTools\Shared\Infrastructure\Mapping\ValueMapper;
 
 final class ReportMapper
 {
-    public function map(mixed $data): ReportDTO
+    public function map(mixed $data, ?OmniAccountIdentityDTO $sourceOmniAccount = null): ReportDTO
     {
         $data = ValueMapper::asArray($data);
 
@@ -27,6 +28,7 @@ final class ReportMapper
             totalEventHours: ValueMapper::asNonBlankString($data['total_event_hours'] ?? null),
             lessons: $this->mapLessons($data['details_report'] ?? null),
             disciplines: $this->mapDisciplines($data['spec_reports'] ?? null),
+            sourceOmniAccount: $sourceOmniAccount,
         );
     }
 

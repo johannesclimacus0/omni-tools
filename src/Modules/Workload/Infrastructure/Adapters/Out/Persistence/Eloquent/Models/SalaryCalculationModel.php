@@ -21,6 +21,8 @@ use OmniTools\Modules\Workload\Domain\Enums\SalaryCalculationModeEnum;
  * @property int $year
  * @property int $lesson_count
  * @property int $duration_seconds
+ * @property int|null $source_omni_account_id
+ * @property int|null $source_omni_external_id
  * @property CarbonImmutable $created_at
  */
 #[Table('salary_calculations')]
@@ -31,6 +33,8 @@ use OmniTools\Modules\Workload\Domain\Enums\SalaryCalculationModeEnum;
     'year',
     'lesson_count',
     'duration_seconds',
+    'source_omni_account_id',
+    'source_omni_external_id',
 ])]
 final class SalaryCalculationModel extends Model
 {
@@ -46,6 +50,8 @@ final class SalaryCalculationModel extends Model
             'year' => 'integer',
             'lesson_count' => 'integer',
             'duration_seconds' => 'integer',
+            'source_omni_account_id' => 'integer',
+            'source_omni_external_id' => 'integer',
             'created_at' => 'immutable_datetime',
         ];
     }

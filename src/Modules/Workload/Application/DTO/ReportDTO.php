@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Workload\Application\DTO;
 
 use DateTimeImmutable;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
 
 final readonly class ReportDTO
 {
@@ -23,5 +24,6 @@ final readonly class ReportDTO
         public string $totalEventHours,
         public array $lessons,
         public array $disciplines,
+        public ?OmniAccountIdentityDTO $sourceOmniAccount = null,
     ) {}
 }

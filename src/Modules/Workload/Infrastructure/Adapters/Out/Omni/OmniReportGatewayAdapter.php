@@ -40,7 +40,7 @@ final readonly class OmniReportGatewayAdapter implements ReportGateway
 
             $report = OmniResponseMapper::map(
                 $data,
-                $this->reportMapper->map(...),
+                fn (mixed $payload): ReportDTO => $this->reportMapper->map($payload, $session->account),
                 $endpoint,
             );
 

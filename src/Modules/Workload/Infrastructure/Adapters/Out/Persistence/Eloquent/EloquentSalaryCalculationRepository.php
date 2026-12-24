@@ -19,13 +19,21 @@ use OmniTools\Modules\Workload\Domain\ValueObjects\MoneyVO;
 use OmniTools\Modules\Workload\Domain\ValueObjects\PaymentRateVO;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\SalaryCalculationModel;
 use OmniTools\Modules\Workload\Infrastructure\Adapters\Out\Persistence\Eloquent\Models\SalaryCalculationPeriodModel;
+use OmniTools\Shared\Application\DTO\OmniAccountIdentityDTO;
+use OmniTools\Shared\Application\Exceptions\InvalidQueryException;
 
 final class EloquentSalaryCalculationRepository implements SalaryCalculationRepository
 {
     public function create(int $userId, SalaryCalculationSnapshotDTO $snapshot): int
     {
+        $source = $snapshot->sourceOmniAccount;
+
+        if ($source !== null && $source->userId !== $userId) {
+            throw new InvalidQueryException('Omni account does not belong to the calculation owner.');
+        }
+
         return DB::transaction(
-            function () use ($userId, $snapshot): int {
+            function () use ($userId, $snapshot, $source): int {
                 $model = new SalaryCalculationModel([
                     'user_id' => $userId,
                     'mode' => $snapshot->mode,
@@ -33,6 +41,8 @@ final class EloquentSalaryCalculationRepository implements SalaryCalculationRepo
                     'year' => $snapshot->year,
                     'lesson_count' => $snapshot->lessonCount,
                     'duration_seconds' => $snapshot->duration->toSeconds(),
+                    'source_omni_account_id' => $source?->accountId,
+                    'source_omni_external_id' => $source?->externalId,
                 ]);
 
                 if (! $model->save()) {
@@ -60,6 +70,10 @@ final class EloquentSalaryCalculationRepository implements SalaryCalculationRepo
 
         if ($query->mode !== null) {
             $builder->where('mode', $query->mode->value);
+        }
+
+        if ($query->sourceOmniAccountId !== null) {
+            $builder->where('source_omni_account_id', $query->sourceOmniAccountId);
         }
 
         $paginator = $builder
@@ -143,6 +157,9 @@ final class EloquentSalaryCalculationRepository implements SalaryCalculationRepo
             $periods[] = $this->toPeriodDTO($period);
         }
 
+        $accountId = $model->source_omni_account_id;
+        $externalId = $model->source_omni_external_id;
+
         return new SavedSalaryCalculationDTO(
             id: $model->id,
             userId: $model->user_id,
@@ -155,6 +172,9 @@ final class EloquentSalaryCalculationRepository implements SalaryCalculationRepo
                     $model->duration_seconds,
                 ),
                 periods: $periods,
+                sourceOmniAccount: $accountId === null || $externalId === null
+                    ? null
+                    : new OmniAccountIdentityDTO($model->user_id, $accountId, $externalId),
             ),
             createdAt: DateTimeImmutable::createFromInterface(
                 $model->created_at,

@@ -16,9 +16,14 @@ final readonly class GetSalaryCalculationsQuery
         public ?SalaryCalculationModeEnum $mode = null,
         public int $page = 1,
         public int $perPage = 20,
+        public ?int $sourceOmniAccountId = null,
     ) {
         if ($userId <= 0) {
             throw new InvalidQueryException('User ID must be positive.');
+        }
+
+        if ($sourceOmniAccountId !== null && $sourceOmniAccountId <= 0) {
+            throw new InvalidQueryException('Invalid source Omni account identifier.');
         }
 
         if ($year !== null && ($year < 1 || $year > 9999)) {
