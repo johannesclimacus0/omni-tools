@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Redis;
 use InvalidArgumentException;
 use JsonException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniRequestException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionBusyException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionExpiredException;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
@@ -28,15 +29,52 @@ final class RedisOmniSessionStore
 
     private const string LOCK_PREFIX = 'omni:session:lock:';
 
+    public function __construct(
+        private readonly OmniAccountOwnership $ownership,
+    ) {}
+
     public function save(OmniSession $session): string
     {
-        $sessionId = bin2hex(random_bytes(32));
+        return $this->store(bin2hex(random_bytes(32)), $session);
+    }
 
+    public function saveForAccount(int $userId, int $accountId, OmniSession $session): string
+    {
+        $this->ensureOwned($userId, $accountId);
+
+        return $this->store($userId.':'.$accountId.':'.bin2hex(random_bytes(32)), $session);
+    }
+
+    /**
+     * @template T
+     *
+     * @param  callable(OmniSession): T  $operation
+     * @return T
+     */
+    public function withAccountSession(int $userId, int $accountId, callable $operation): mixed
+    {
+        $this->ensureOwned($userId, $accountId);
+
+        try {
+            $stored = $this->connection()->get(self::KEY_PREFIX.$userId.':'.$accountId);
+        } catch (RedisException $e) {
+            throw new OmniSessionStorageException('Failed to access Omni session.', previous: $e);
+        }
+
+        if ($stored === null) {
+            throw new OmniSessionExpiredException('Omni session expired.');
+        }
+
+        return $this->withSession($userId.':'.$accountId.':'.substr($stored, 0, 64), $operation);
+    }
+
+    private function store(string $sessionId, OmniSession $session): string
+    {
         try {
             $stored = $this->connection()->setex(
                 $this->key($sessionId),
                 $this->ttl(),
-                $this->encode($session),
+                $this->encodeForReference($sessionId, $session),
             );
         } catch (RedisException $e) {
             throw new OmniSessionStorageException('Failed to store Omni session.', previous: $e);
@@ -72,16 +110,29 @@ final class RedisOmniSessionStore
                 throw new OmniSessionStorageException('Omni session store does not support locking.');
             }
 
-            $lock = $store->lock(self::LOCK_PREFIX.$sessionId, $lockTtl);
+            $lock = $store->lock(self::LOCK_PREFIX.$this->storageId($sessionId), $lockTtl);
 
             $lock->block($lockWait);
 
             try {
                 $stored = $this->read($sessionId);
 
-                $session = $this->decode($stored);
+                $this->ensureReferenceOwned($sessionId);
+                $session = $this->decodeForReference($sessionId, $stored);
 
-                $result = $operation($session);
+                try {
+                    $result = $operation($session);
+                } catch (OmniRequestException $e) {
+                    if ($e->status !== 401) {
+                        throw $e;
+                    }
+
+                    $this->delete($sessionId);
+
+                    throw new OmniSessionExpiredException('Omni session expired.', previous: $e);
+                }
+
+                $this->ensureReferenceOwned($sessionId);
 
                 $this->refresh(
                     $sessionId,
@@ -103,7 +154,24 @@ final class RedisOmniSessionStore
     public function delete(string $sessionId): void
     {
         try {
-            $this->connection()->del($this->key($sessionId));
+            $key = $this->key($sessionId);
+            $token = $this->accountToken($sessionId);
+
+            if ($token === '') {
+                $this->connection()->del($key);
+
+                return;
+            }
+
+            $script = <<<'LUA'
+                local current = redis.call('GET', KEYS[1])
+
+                if current and string.sub(current, 1, 64) == ARGV[1] then
+                    redis.call('DEL', KEYS[1])
+                end
+            LUA;
+
+            $this->connection()->eval($script, 1, $key, $token);
         } catch (RedisException $e) {
             throw new OmniSessionStorageException('Failed to delete Omni session.', previous: $e);
         }
@@ -138,7 +206,7 @@ final class RedisOmniSessionStore
             1,
             $this->key($sessionId),
             $original,
-            $this->encode($session),
+            $this->encodeForReference($sessionId, $session),
             (string) $this->ttl(),
         );
 
@@ -151,6 +219,45 @@ final class RedisOmniSessionStore
 
             default => throw new OmniSessionStorageException('Failed to refresh Omni session.'),
         };
+    }
+
+    private function ensureReferenceOwned(string $sessionId): void
+    {
+        $parts = explode(':', $sessionId);
+
+        if (count($parts) === 3) {
+            $this->ensureOwned((int) $parts[0], (int) $parts[1]);
+        }
+    }
+
+    private function ensureOwned(int $userId, int $accountId): void
+    {
+        if (! $this->ownership->owns($userId, $accountId)) {
+            throw new OmniSessionExpiredException('Omni session expired.');
+        }
+    }
+
+    private function encodeForReference(string $sessionId, OmniSession $session): string
+    {
+        return $this->accountToken($sessionId).$this->encode($session);
+    }
+
+    private function decodeForReference(string $sessionId, string $stored): OmniSession
+    {
+        $token = $this->accountToken($sessionId);
+
+        if (! str_starts_with($stored, $token)) {
+            throw new OmniSessionExpiredException('Omni session expired.');
+        }
+
+        return $this->decode(substr($stored, strlen($token)));
+    }
+
+    private function accountToken(string $sessionId): string
+    {
+        $separator = strrpos($sessionId, ':');
+
+        return $separator === false ? '' : substr($sessionId, $separator + 1);
     }
 
     private function encode(OmniSession $session): string
@@ -224,7 +331,14 @@ final class RedisOmniSessionStore
 
     private function key(string $sessionId): string
     {
-        return self::KEY_PREFIX.$sessionId;
+        return self::KEY_PREFIX.$this->storageId($sessionId);
+    }
+
+    private function storageId(string $sessionId): string
+    {
+        $separator = strrpos($sessionId, ':');
+
+        return $separator === false ? $sessionId : substr($sessionId, 0, $separator);
     }
 
     private function ttl(): int

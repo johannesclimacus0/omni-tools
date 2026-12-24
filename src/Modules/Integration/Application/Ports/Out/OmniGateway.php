@@ -10,7 +10,7 @@ use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 
 interface OmniGateway
 {
-    public function connect(CredentialsDTO $credentials): ConnectionResultDTO;
+    public function connect(CredentialsDTO $credentials, ?int $userId = null): ConnectionResultDTO;
 
     public function getProfile(string $sessionId): TeacherProfileDTO;
 

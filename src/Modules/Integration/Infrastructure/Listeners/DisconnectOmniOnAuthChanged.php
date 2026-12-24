@@ -26,7 +26,7 @@ final readonly class DisconnectOmniOnAuthChanged
 
         $sessionId = OmniSessionResolver::detach($this->request);
 
-        if ($sessionId === null) {
+        if ($sessionId === null || OmniSessionResolver::isAccountReference($sessionId)) {
             return;
         }
 

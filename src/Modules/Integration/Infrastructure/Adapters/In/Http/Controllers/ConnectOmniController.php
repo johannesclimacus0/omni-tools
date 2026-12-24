@@ -30,9 +30,10 @@ final readonly class ConnectOmniController
                 username: $request->string('username')->toString(),
                 password: $request->string('password')->toString(),
             ),
+            OmniSessionResolver::resolveOwnerId($request),
         );
 
-        if ($prevSessionId !== null) {
+        if ($prevSessionId !== null && ! OmniSessionResolver::isAccountReference($prevSessionId)) {
             $this->disconnectOmni->execute($prevSessionId);
         }
 

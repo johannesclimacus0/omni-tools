@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use OmniTools\Modules\Homework\Application\Exceptions\HomeworkExportException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\ArchiveException;
 use OmniTools\Modules\Homework\Infrastructure\Exceptions\TemporaryFileException;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountConflictException;
 use OmniTools\Modules\Workload\Application\Exceptions\MissingPaymentRateException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateConflictException;
 use OmniTools\Modules\Workload\Application\Exceptions\PaymentRateNotFoundException;
@@ -55,6 +56,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(ApiExceptionRenderer::renderOmni(...));
 
         $exceptions->render(ApiExceptionRenderer::renderInvalidQuery(...));
+
+        $exceptions->render(
+            static function (OmniAccountConflictException $exception, Request $request): ?JsonResponse {
+                if (! ApiExceptionRenderer::isOmniRequest($request)) {
+                    return null;
+                }
+
+                return ApiExceptionRenderer::error(
+                    $exception->getMessage(),
+                    'OMNI_ACCOUNT_CONFLICT',
+                    409,
+                )->header('Cache-Control', 'private, no-store');
+            },
+        );
 
         $exceptions->render(
             static function (HomeworkExportException $exception, Request $request): ?JsonResponse {
@@ -172,6 +187,7 @@ return Application::configure(basePath: dirname(__DIR__))
             InvalidQueryException::class,
             HomeworkExportException::class,
             OmniAuthenticationException::class,
+            OmniAccountConflictException::class,
             OmniSessionExpiredException::class,
             OmniConnectionRequiredException::class,
             OmniSessionRequiredException::class,

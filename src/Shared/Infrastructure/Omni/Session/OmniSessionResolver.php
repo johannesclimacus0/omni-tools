@@ -40,7 +40,12 @@ final class OmniSessionResolver
             return null;
         }
 
-        if (! $session->exists(self::OWNER_KEY) || $session->get(self::OWNER_KEY) !== $ownerId) {
+        if (
+            ! $session->exists(self::OWNER_KEY)
+            || $session->get(self::OWNER_KEY) !== $ownerId
+            || ($ownerId !== null && ! str_starts_with($sessionId, $ownerId.':'))
+            || ($ownerId === null && self::isAccountReference($sessionId))
+        ) {
             self::forget($request);
 
             return null;
@@ -102,7 +107,12 @@ final class OmniSessionResolver
         }
     }
 
-    private static function resolveOwnerId(Request $request): ?int
+    public static function isAccountReference(string $sessionId): bool
+    {
+        return str_contains($sessionId, ':');
+    }
+
+    public static function resolveOwnerId(Request $request): ?int
     {
         $user = $request->user('web');
 

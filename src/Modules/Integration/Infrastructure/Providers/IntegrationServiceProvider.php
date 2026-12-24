@@ -25,13 +25,16 @@ use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Application\UseCases\LinkOmniAccountHandler;
 use OmniTools\Modules\Integration\Application\UseCases\UnlinkOmniAccountHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
+use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountOwnership;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountRepository;
 use OmniTools\Modules\Integration\Infrastructure\Listeners\DisconnectOmniOnAuthChanged;
+use OmniTools\Shared\Infrastructure\Omni\Session\OmniAccountOwnership;
 
 final class IntegrationServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(OmniAccountOwnership::class, EloquentOmniAccountOwnership::class);
         $this->app->bind(OmniGateway::class, OmniGatewayAdapter::class);
         $this->app->bind(ConnectOmni::class, ConnectOmniHandler::class);
         $this->app->bind(GetOmniProfile::class, GetOmniProfileHandler::class);

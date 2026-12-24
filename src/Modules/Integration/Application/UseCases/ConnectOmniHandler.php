@@ -15,8 +15,8 @@ final readonly class ConnectOmniHandler implements ConnectOmni
         private OmniGateway $gateway,
     ) {}
 
-    public function execute(CredentialsDTO $credentials): ConnectionResultDTO
+    public function execute(CredentialsDTO $credentials, ?int $userId = null): ConnectionResultDTO
     {
-        return $this->gateway->connect($credentials);
+        return $this->gateway->connect($credentials, $userId);
     }
 }
