@@ -22,6 +22,6 @@ final readonly class GetScheduleHandler implements GetSchedule
     {
         $this->validator->validate($query);
 
-        return $this->gateway->getSchedule($query);
+        return $this->gateway->getSchedule($query)->items;
     }
 }
