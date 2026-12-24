@@ -7,7 +7,9 @@ namespace OmniTools\Modules\Integration\Infrastructure\Providers;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ActivateOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
@@ -34,6 +36,7 @@ use OmniTools\Modules\Integration\Application\UseCases\UnlinkOmniAccountHandler;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\OmniGatewayAdapter;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountOwnership;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Persistence\Eloquent\EloquentOmniAccountRepository;
+use OmniTools\Modules\Integration\Infrastructure\Authorization\Policies\OmniAccountPolicy;
 use OmniTools\Modules\Integration\Infrastructure\Listeners\DisconnectOmniOnAuthChanged;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniAccountOwnership;
 
@@ -59,6 +62,8 @@ final class IntegrationServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(OmniAccountDTO::class, OmniAccountPolicy::class);
+
         Event::listen(Login::class, DisconnectOmniOnAuthChanged::class);
 
         Event::listen(Logout::class, DisconnectOmniOnAuthChanged::class);

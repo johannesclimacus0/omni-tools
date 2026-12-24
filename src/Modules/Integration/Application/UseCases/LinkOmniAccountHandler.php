@@ -6,6 +6,7 @@ namespace OmniTools\Modules\Integration\Application\UseCases;
 
 use OmniTools\Modules\Integration\Application\Commands\LinkOmniAccountCommand;
 use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountProfileMismatchException;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
 use OmniTools\Modules\Integration\Application\Ports\In\LinkOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountRepository;
@@ -26,9 +27,16 @@ final readonly class LinkOmniAccountHandler implements LinkOmniAccount
             throw new InvalidQueryException('Invalid external account identifier.');
         }
 
-        return $this->repository->link(
+        return $this->repository->withLockedAccount(
             $command->userId,
-            $profile,
+            $command->id,
+            function (OmniAccountDTO $account) use ($profile): OmniAccountDTO {
+                if ($account->externalId !== $profile->externalId) {
+                    throw new OmniAccountProfileMismatchException('The Omni profile does not match the linked account.');
+                }
+
+                return $this->repository->link($account->userId, $profile);
+            },
         );
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use OmniTools\Modules\Integration\Application\DTO\CredentialsDTO;
 use OmniTools\Modules\Integration\Application\Ports\In\ConnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\In\Http\Requests\ConnectOmniRequest;
@@ -26,10 +25,7 @@ final readonly class ConnectOmniController
         $prevSessionId = OmniSessionResolver::find($request);
 
         $result = $this->connectOmni->execute(
-            new CredentialsDTO(
-                username: $request->string('username')->toString(),
-                password: $request->string('password')->toString(),
-            ),
+            $request->credentials(),
             OmniSessionResolver::resolveOwnerId($request),
         );
 
