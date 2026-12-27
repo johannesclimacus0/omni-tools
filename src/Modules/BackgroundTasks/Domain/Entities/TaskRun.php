@@ -13,6 +13,7 @@ use OmniTools\Modules\BackgroundTasks\Domain\ValueObjects\TaskTypeVO;
 
 final class TaskRun
 {
+    /** @param array<array-key, mixed> $payload */
     public function __construct(
         private readonly ?int $id,
         private readonly DateTimeImmutable $createdAt,
@@ -60,6 +61,7 @@ final class TaskRun
         return $this->userId;
     }
 
+    /** @return array<array-key, mixed> */
     public function payload(): array
     {
         return $this->payload;
@@ -314,6 +316,7 @@ final class TaskRun
         }
     }
 
+    /** @param array<array-key, mixed> $payload */
     private function ensureValidPayload(array $payload, int $depth = 1): void
     {
         if ($depth > 512) {

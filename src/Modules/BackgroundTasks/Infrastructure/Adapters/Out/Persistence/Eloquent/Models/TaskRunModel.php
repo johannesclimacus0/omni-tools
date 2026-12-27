@@ -4,11 +4,21 @@ declare(strict_types=1);
 
 namespace OmniTools\Modules\BackgroundTasks\Infrastructure\Adapters\Out\Persistence\Eloquent\Models;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use OmniTools\Modules\BackgroundTasks\Domain\Enums\TaskStatusEnum;
 
+/**
+ * @property TaskStatusEnum $status
+ * @property array<array-key, mixed> $payload
+ * @property CarbonImmutable $created_at
+ * @property CarbonImmutable|null $started_at
+ * @property CarbonImmutable|null $finished_at
+ * @property CarbonImmutable|null $attempt_expires_at
+ * @property CarbonImmutable|null $next_attempt_at
+ */
 #[Table('task_runs', timestamps: false, dateFormat: 'Y-m-d H:i:s.uP')]
 #[Fillable([
     'user_id',

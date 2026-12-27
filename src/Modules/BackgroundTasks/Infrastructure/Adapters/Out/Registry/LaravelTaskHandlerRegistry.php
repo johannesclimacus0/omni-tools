@@ -14,6 +14,7 @@ final class LaravelTaskHandlerRegistry implements TaskHandlerRegistry
     /** @var array<string, TaskHandler> */
     private array $handlers = [];
 
+    /** @param iterable<TaskHandler> $handlers */
     public function __construct(
         iterable $handlers,
     ) {

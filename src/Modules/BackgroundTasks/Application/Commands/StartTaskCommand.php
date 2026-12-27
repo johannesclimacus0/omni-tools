@@ -8,6 +8,7 @@ use OmniTools\Modules\BackgroundTasks\Domain\ValueObjects\TaskTypeVO;
 
 final readonly class StartTaskCommand
 {
+    /** @param array<array-key, mixed> $payload */
     public function __construct(
         public TaskTypeVO $type,
         public ?int $userId,
