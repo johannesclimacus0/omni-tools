@@ -5,12 +5,15 @@ declare(strict_types=1);
 namespace OmniTools\Modules\Homework\Infrastructure\Providers;
 
 use Illuminate\Support\ServiceProvider;
+use OmniTools\Modules\BackgroundTasks\Application\Ports\Out\TaskHandler;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportHomework;
 use OmniTools\Modules\Homework\Application\Ports\In\ExportNewHomeworks;
 use OmniTools\Modules\Homework\Application\Ports\In\GetHomework;
 use OmniTools\Modules\Homework\Application\Ports\In\GetNewHomeworks;
+use OmniTools\Modules\Homework\Application\Ports\In\ImportAccountHomework;
 use OmniTools\Modules\Homework\Application\Ports\In\ImportHomework;
 use OmniTools\Modules\Homework\Application\Ports\In\ImportNewHomeworks;
+use OmniTools\Modules\Homework\Application\Ports\In\StartHomeworkImport;
 use OmniTools\Modules\Homework\Application\Ports\Out\ArchiveBuilder;
 use OmniTools\Modules\Homework\Application\Ports\Out\FileDownloader;
 use OmniTools\Modules\Homework\Application\Ports\Out\HomeworkGateway;
@@ -21,8 +24,11 @@ use OmniTools\Modules\Homework\Application\UseCases\ExportHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\ExportNewHomeworksHandler;
 use OmniTools\Modules\Homework\Application\UseCases\GetHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\GetNewHomeworksHandler;
+use OmniTools\Modules\Homework\Application\UseCases\ImportAccountHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\ImportHomeworkHandler;
 use OmniTools\Modules\Homework\Application\UseCases\ImportNewHomeworksHandler;
+use OmniTools\Modules\Homework\Application\UseCases\StartHomeworkImportHandler;
+use OmniTools\Modules\Homework\Infrastructure\Adapters\In\BackgroundTasks\ImportHomeworkTaskHandler;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Archive\ZipArchiveBuilder;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTemporaryFileCleaner;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Filesystem\LocalTemporaryFileWriter;
@@ -34,6 +40,9 @@ final class HomeworkServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
+        $this->app->bind(StartHomeworkImport::class, StartHomeworkImportHandler::class);
+        $this->app->bind(ImportAccountHomework::class, ImportAccountHomeworkHandler::class);
+        $this->app->tag(ImportHomeworkTaskHandler::class, TaskHandler::class);
         $this->app->bind(GetHomework::class, GetHomeworkHandler::class);
         $this->app->bind(ImportHomework::class, ImportHomeworkHandler::class);
         $this->app->bind(ImportNewHomeworks::class, ImportNewHomeworksHandler::class);

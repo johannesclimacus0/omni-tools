@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use App\Providers\HorizonServiceProvider;
+use OmniTools\Modules\BackgroundTasks\Infrastructure\Providers\BackgroundTasksServiceProvider;
 use OmniTools\Modules\Homework\Infrastructure\Providers\HomeworkServiceProvider;
 use OmniTools\Modules\Identity\Infrastructure\Providers\IdentityServiceProvider;
 use OmniTools\Modules\Integration\Infrastructure\Providers\IntegrationServiceProvider;
@@ -16,4 +17,5 @@ return [
     ScheduleServiceProvider::class,
     HomeworkServiceProvider::class,
     WorkloadServiceProvider::class,
+    BackgroundTasksServiceProvider::class,
 ];

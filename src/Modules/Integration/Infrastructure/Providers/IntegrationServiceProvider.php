@@ -16,6 +16,7 @@ use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmni;
 use OmniTools\Modules\Integration\Application\Ports\In\DisconnectOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniAccounts;
+use OmniTools\Modules\Integration\Application\Ports\In\GetOmniAccountSessionReference;
 use OmniTools\Modules\Integration\Application\Ports\In\GetOmniProfile;
 use OmniTools\Modules\Integration\Application\Ports\In\ReconnectOmniAccount;
 use OmniTools\Modules\Integration\Application\Ports\In\UnlinkOmniAccount;
@@ -27,6 +28,7 @@ use OmniTools\Modules\Integration\Application\UseCases\ConnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniAccountHandler;
 use OmniTools\Modules\Integration\Application\UseCases\DisconnectOmniHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniAccountHandler;
+use OmniTools\Modules\Integration\Application\UseCases\GetOmniAccountSessionReferenceHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniAccountsHandler;
 use OmniTools\Modules\Integration\Application\UseCases\GetOmniProfileHandler;
 use OmniTools\Modules\Integration\Application\UseCases\ReconnectOmniAccountHandler;
@@ -55,6 +57,7 @@ final class IntegrationServiceProvider extends ServiceProvider
         $this->app->bind(GetOmniAccounts::class, GetOmniAccountsHandler::class);
         $this->app->bind(GetOmniAccount::class, GetOmniAccountHandler::class);
         $this->app->bind(UnlinkOmniAccount::class, UnlinkOmniAccountHandler::class);
+        $this->app->bind(GetOmniAccountSessionReference::class, GetOmniAccountSessionReferenceHandler::class);
     }
 
     public function boot(): void
