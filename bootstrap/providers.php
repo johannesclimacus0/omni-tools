@@ -6,6 +6,7 @@ use OmniTools\Modules\Homework\Infrastructure\Providers\HomeworkServiceProvider;
 use OmniTools\Modules\Identity\Infrastructure\Providers\IdentityServiceProvider;
 use OmniTools\Modules\Integration\Infrastructure\Providers\IntegrationServiceProvider;
 use OmniTools\Modules\Schedule\Infrastructure\Providers\ScheduleServiceProvider;
+use OmniTools\Modules\Synchronization\Infrastructure\Providers\SynchronizationServiceProvider;
 use OmniTools\Modules\Workload\Infrastructure\Providers\WorkloadServiceProvider;
 
 return [
@@ -16,4 +17,5 @@ return [
     ScheduleServiceProvider::class,
     HomeworkServiceProvider::class,
     WorkloadServiceProvider::class,
+    SynchronizationServiceProvider::class,
 ];

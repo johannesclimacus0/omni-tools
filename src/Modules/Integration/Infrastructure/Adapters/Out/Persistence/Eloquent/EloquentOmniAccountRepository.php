@@ -69,6 +69,13 @@ final class EloquentOmniAccountRepository implements OmniAccountRepository
         return $model === null ? null : $this->toDTO($model);
     }
 
+    public function findByIdForSynchronization(int $id): ?OmniAccountDTO
+    {
+        $model = OmniAccountModel::query()->whereKey($id)->first();
+
+        return $model === null ? null : $this->toDTO($model);
+    }
+
     /**
      * @template T
      *

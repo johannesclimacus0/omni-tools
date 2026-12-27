@@ -10,12 +10,14 @@ use OmniTools\Modules\Integration\Application\DTO\OmniAccountDTO;
 use OmniTools\Modules\Integration\Application\DTO\TeacherProfileDTO;
 use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountNotFoundException;
 use OmniTools\Modules\Integration\Application\Exceptions\OmniAccountProfileMismatchException;
+use OmniTools\Modules\Integration\Application\Exceptions\OmniSessionStorageUnavailableException;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountAuthorization;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniAccountRepository;
 use OmniTools\Modules\Integration\Application\Ports\Out\OmniGateway;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Authentication\OmniAuthenticator;
 use OmniTools\Modules\Integration\Infrastructure\Adapters\Out\Omni\Mapping\TeacherProfileMapper;
 use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniInvalidResponseException;
+use OmniTools\Shared\Infrastructure\Omni\Exceptions\OmniSessionStorageException;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniHttpClient;
 use OmniTools\Shared\Infrastructure\Omni\Http\OmniResponseMapper;
 use OmniTools\Shared\Infrastructure\Omni\Session\OmniSession;
@@ -60,7 +62,12 @@ final readonly class OmniGatewayAdapter implements OmniAccountAuthorization, Omn
 
     public function findReference(OmniAccountDTO $account): ?string
     {
-        return $this->sessionStore->findAccountReference($account->userId, $account->id);
+        try {
+            return $this->sessionStore->findAccountReference($account->userId, $account->id);
+        } catch (OmniSessionStorageException $e) {
+            throw new OmniSessionStorageUnavailableException('Omni session storage is unavailable.', previous: $e);
+        }
+
     }
 
     public function reconnect(OmniAccountDTO $account, CredentialsDTO $credentials): ConnectionResultDTO
