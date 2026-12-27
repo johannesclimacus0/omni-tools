@@ -16,8 +16,6 @@ interface OmniAccountRepository
 
     public function findById(int $userId, int $id): ?OmniAccountDTO;
 
-    public function findByIdForSynchronization(int $id): ?OmniAccountDTO;
-
     /**
      * @template T
      *
