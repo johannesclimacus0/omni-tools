@@ -12,7 +12,11 @@ name = "app"
 [dependencies]
 tempfile = "3"
 zip = { version = "9.10.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-laravel-rust = { version = "0.7", default-features = false, features = ["database-postgres", "redis", "sqs"] }
+laravel-rust = { version = "0.7", default-features = false, features = [
+    "database-postgres",
+    "redis",
+    "sqs",
+] }
 mimalloc = "0.1"
 oxidize-laravel = { version = "0.8.0", features = ["database-postgres"] }
 serde = { version = "1", features = ["derive"] }

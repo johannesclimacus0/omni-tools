@@ -5,11 +5,13 @@ declare(strict_types=1);
 use OmniTools\Modules\Homework\Application\DTO\ArchiveEntryDTO;
 use OmniTools\Modules\Homework\Application\Ports\Out\TemporaryFileCleaner;
 use OmniTools\Modules\Homework\Infrastructure\Adapters\Out\Archive\ZipArchiveBuilder;
+use Random\Engine\Mt19937;
+use Random\Randomizer;
 
 require __DIR__.'/../vendor/autoload.php';
 
 [, $directory, $files, $kib] = $argv;
-$random = new Random\Randomizer(new Random\Engine\Mt19937(42));
+$random = new Randomizer(new Mt19937(42));
 $entries = [];
 for ($i = 1; $i <= $files; $i++) {
     $name = sprintf('answer-%03d.txt', $i);
@@ -19,6 +21,7 @@ for ($i = 1; $i <= $files; $i++) {
         $size = min(1024, $kib - $offset) * 1024;
         if ($i % 2 === 0) {
             $data .= $random->getBytes($size);
+
             continue;
         }
 
@@ -37,7 +40,8 @@ for ($i = 1; $i <= $files; $i++) {
     unset($data);
     $entries[] = new ArchiveEntryDTO($path, $name);
 }
-$builder = new ZipArchiveBuilder(new class implements TemporaryFileCleaner {
+$builder = new ZipArchiveBuilder(new class implements TemporaryFileCleaner
+{
     public function delete(string $path): void
     {
         unlink($path);
